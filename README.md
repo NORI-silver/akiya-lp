@@ -4,8 +4,10 @@ https://akiya.shiokonbu.com の公開用ファイル。
 
 - 作り方：`python3 tools/build.py /tmp/akiya-out` → 確かめて、リポジトリ直下へ上書きコピー
 - 直したページの日付は `tools/build.py` の `DATES` に書く
-- 物件の仲介・問い合わせの受付・売り主の紹介はしない（免許が必要なため）。物件の一覧（`/homes/`）は、国の公開データにある登録の記録だけを、時点と出典を付けて載せる。英語で、やさしく書く。
-- 物件の更新：`python3 tools/fetch_homes.py`（`tools/homes.json` を書く）→ `tools/build.py`。`.github/workflows/homes-update.yml` が週1回、新しい公開データが出ていないかを見て、出ていたらブランチと Issue を作る（自動では公開しない）。
+- 物件の仲介・問い合わせの受付・売り主の紹介はしない（免許が必要なため）。物件の一覧（`/homes/`）は、市区町村の公式ページで募集中の物件だけを、確かめた日と元のページへのリンクを付けて載せる。英語で、やさしく書く。
+- 売れた物件・交渉中の物件は載せない（2026-12-25 Nori「売れた物件はのぞいてください」）。番地・連絡先・紹介文・写真は写さない。
+- 物件の更新：`tools/crawl_towns.py`（公式ページを読む）→ `tools/towns.py`（募集中の物件だけを取り出して `tools/listings.json` を書く）→ `tools/build.py`。`tools/crawl_scope.txt` を変えて push すると読み取りが動くので、Nori の了承なしに変えない。
+- 県ごとの価格の目安は国の公開データ（`tools/fetch_homes.py` → `tools/homes.json`）。いまの空き状況は分からないので、物件として見せない。`.github/workflows/homes-update.yml` が週1回、新しい公開データを見て、出ていたらブランチと Issue を作る（自動では公開しない）。
 - 架空の物件は載せない。LIFULL HOME'S・アットホームの物件は、転載の許可を確かめるまで取り込まない。
 - 法律・税・ビザは公的機関のページで確かめ、断定できないことは専門家への確認をすすめる。
 

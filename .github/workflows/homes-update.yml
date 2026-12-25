@@ -1,4 +1,4 @@
-# 空き家の登録物件（国土交通省の公開データ）に新しいものが出ていないかを週1回見る。
+# 県ごとの価格の目安に使う国土交通省の公開データに新しいものが出ていないかを週1回見る。
 # 変わっていたら、ページまで作り直してブランチ data/homes-update に置き、Issue で知らせる。main は書きかえない。
 name: homes-update
 on:
@@ -33,7 +33,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q -B data/homes-update
           git add -A
-          git commit -qm "空き家の登録物件を新しい公開データに差しかえ"
+          git commit -qm "県ごとの価格の目安を新しい公開データに差しかえ"
           git push -q -f origin data/homes-update
           n=$(gh issue list --state open --search "空き家の登録物件に新しいデータ in:title" --json number --jq '.[0].number')
           [ -n "$n" ] || gh issue create --title "空き家の登録物件に新しいデータがあります" --body "ブランチ data/homes-update に作り直したページを置きました。確かめてから main に取り込んでください。$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...data/homes-update"
