@@ -7,9 +7,9 @@
 import collections,gzip,hashlib,html,io,json,os,re,sys,threading,time,urllib.parse,urllib.request,urllib.robotparser
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 MAX=5   # 1件に載せる枚数
-BAD=re.compile(r'(?i)\.(?:svgz?|gif)\b|/theme/|/img/|/img_|/design|/assets|logo|icon|spacer|banner|madori|btn|_template_|access_log|get_trend|qr|%E5%A3%B2|%E8%B3%83|チラシ')
+BAD=re.compile(r'(?i)\.(?:svgz?|gif)\b|/theme/|(?<!/data)/img/|adobe|/(?:top|advertise)/upload/|/images/(?:color|char)-|/img_|/design|/assets|logo|icon|spacer|banner|madori|btn|_template_|access_log|get_trend|qr|%E5%A3%B2|%E8%B3%83|チラシ')
 BADALT=re.compile(r'間取|地図|マップ|内覧申込|補助金|お問い?合わ?せ|アイコン|ロゴ|平面図|配置図|ハザード|区域|チラシ|QR|公図|バナー')
-BEFORE={'163431','242080','285013'}   # 一覧で、写真が物件番号の前にある市町
+BEFORE={'163431','242080','285013','082121','122050','082163'}   # 一覧で、写真が物件番号の前にある市町
 name=lambda u:hashlib.sha1(u.encode()).hexdigest()[:12]+'.webp'
 SHOW=os.path.join(os.path.dirname(HERE),'photos')
 ink=lambda s:len(re.sub(r'[\s|]','',s))
@@ -19,6 +19,7 @@ def images(p,plain):
     def put(tag,href):
         g=lambda k:(re.search(r'(?i)\b'+k+r'''=["']([^"']*)''',tag) or [0,''])[1]
         s=html.unescape(g('src')).strip()
+        if s.startswith('data:') and g('data-src'):s=html.unescape(g('data-src')).strip()   # あとから読みこむ書き方
         if href and re.search(r'(?i)\.jpe?g$',href) and re.search(r'(?i)thumb|s\.jpe?g$',s):s=html.unescape(href)
         I.append([0,urllib.parse.urljoin(p['url'],s),html.unescape(g('alt'))]);return f'\n\ue000{len(I)-1}\ue001\n'
     h=re.sub(r'(?is)<!--.*?-->','',p['html'])
@@ -36,7 +37,7 @@ def refs(src):
         if p['code'] not in codes or p['code']=='184233':continue   # 越前町はPDFだけ
         bl=list(towns.blocks(p))
         if not bl:continue
-        I=[i for i in images(p,towns.plain) if not BAD.search(i[1]) and not BADALT.search(i[2])]
+        I=[i for i in images(p,towns.plain) if not BAD.search(i[1]) and not BADALT.search(i[2]) and i[1]!=p['url'] and not(p['code'] in towns.KANTO and re.search('メイン画像|サムネ',i[2]))]
         if bl[0][2]:
             t='\n'+towns.plain(p['html']);a=t.find('\n物件内容\n') if p['code']=='242039' else 0
             for n,u,alt in I:
@@ -47,6 +48,14 @@ def refs(src):
             if not no:continue
             if p['code'] in BEFORE:x=[i for i in I if ms[j]-14<=i[0]<=ms[j]]
             elif p['code']=='332101':x=[i for i in I if re.search(r'登録番号\D{0,2}0*'+re.escape(no.lstrip('0'))+r'(?!\d)',i[2])]
+            elif 'akiya-bank/akiya-taisyaku' in p['url']:   # 矢板市の土地は、写真3枚の行の下に、物件3件の行がある
+                a=j
+                while a and not any(ms[a-1]<i[0]<=ms[a] for i in I):a-=1
+                z=[i for i in I if i[0]<=ms[a]][-3:];x=z[j-a:j-a+1]
+            elif p['code']=='112097':x=[i for i in I if no in i[1]]
+            elif p['code']=='092142':x=[i for i in I if f'【{no}・' in i[2]]
+            elif p['code']=='124419':x=[i for i in I if re.search(r'No[._]*'+no+r'(?!\d)',i[1]+' '+i[2])]
+            elif p['code'] in towns.KANTO:e=min(ms[j+1] if j+1<len(ms) else 9**9,ms[j]+ink(b));x=[i for i in I if ms[j]<i[0]<=e]
             elif p['code']=='332160':e=ms[j+1] if j+1<len(ms) else ms[j]+ink(b);x=[i for i in I if ms[j]<=i[0]<e]
             else:e=ms[j+1] if j+1<len(ms) else ms[j]+ink(b);x=[i for i in I if ms[j]<i[0]<=e]   # 次の見出しの直前の写真は、こちらの物件のもの
             for n,u,alt in x:got[key(p['code'],no),sec].append((1,u,alt))

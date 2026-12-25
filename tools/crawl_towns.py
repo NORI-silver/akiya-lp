@@ -18,7 +18,7 @@ def score(t,u,depth,near):
     if near:   # 空き家バンクのページから出るリンク
         if re.search(r'物件|一覧|売買|売却|売家|賃貸|登録(番号|No)|詳細|[NnＮ][oOｏ][.．]?\s*\d|第?\d+号|番号',t):s+=55
         elif re.fullmatch(r'\W*[\dA-ZＡ-Ｚ０-９-]{1,8}\W*|次.{0,5}',t):s+=40
-    if near and re.search(r'mode=detail|/detail/\d|/property/(?:page/)?\d',u):s+=120   # 物件1件のページ
+    if near and re.search(r'mode=detail|/detail/\d|/property/(?:page/)?\d|/house_bank/',u):s+=120   # 物件1件のページ
     if re.search(r'申請|様式|要綱|補助|助成|特定空|計画|協議会|解体|除却|相談会|セミナー|登録したい|募集します|過去|成約',t):s-=70
     return s-6*depth
 def decode(b,ct):
