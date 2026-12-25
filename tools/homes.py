@@ -5,9 +5,9 @@
 - 地図：tools/japan.json（Natural Earth、著作権なし）。初めて見つけた日：tools/seen.json"""
 import hashlib,json,os,re,statistics,datetime
 HERE=os.path.dirname(os.path.abspath(__file__));J=lambda n:json.load(open(f'{HERE}/{n}.json',encoding='utf-8'))
-INQ=J('inquiry')   # 問い合わせの送信先。3つとも決まるまで、本番ではフォームを出さない
-if any((INQ['to'],INQ['endpoint'],INQ['keep_days'] is not None)):
-    assert INQ['to'] in('town','operator') and INQ['endpoint'].startswith('https://') and isinstance(INQ['keep_days'],int),'tools/inquiry.json は to・endpoint・keep_days を3つとも決める'
+INQ,MAIL=J('inquiry'),J('office_mail')   # 問い合わせを受け取るURLと控えを消すまでの日数／窓口のメール（公式の資料で確かめたものだけ。2つ目は出典）
+LIVE=bool(INQ['endpoint'])   # 空のあいだは、本番にフォームを出さない
+assert not LIVE or INQ['endpoint'].startswith('https://') and INQ['keep_days']>0
 L,REC,OFFICE=J('listings'),J('homes'),J('offices');HOMES=L['homes'];CITY={m['code']:m for m in J('cities')}
 PREF='Hokkaido Aomori Iwate Miyagi Akita Yamagata Fukushima Ibaraki Tochigi Gunma Saitama Chiba Tokyo Kanagawa Niigata Toyama Ishikawa Fukui Yamanashi Nagano Gifu Shizuoka Aichi Mie Shiga Kyoto Osaka Hyogo Nara Wakayama Tottori Shimane Okayama Hiroshima Yamaguchi Tokushima Kagawa Ehime Kochi Fukuoka Saga Nagasaki Kumamoto Oita Miyazaki Kagoshima Okinawa'.split()
 EN_DATE=lambda d:f'{d:%B} {d.day}, {d.year}'
@@ -34,6 +34,9 @@ def data():
     return json.dumps({'checked':L['checked'],'pref':JA,'urls':us,'cities':[[int(c[:2])-1,city_en(CITY[c]),CITY[c]['name'],*OFFICE[c],c] for c in cs],
       'homes':[[h['no'],'brl'.index(h['k'][0]),ix[h['c']],h.get('p'),h.get('y'),h.get('f'),h.get('g'),h.get('l'),h.get('r'),h.get('pk'),ux[h['u']],{k:h[k] for k in EXTRA if k in h}|first(h),pics(h)] for h in HOMES]},ensure_ascii=False,separators=(',',':'))
 JA='北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split()   # 日本語で探す人のため
+def offices():
+    """受け取る側（tools/receiver.gs）が読む、窓口の名前とメール。メールが分からない窓口は空"""
+    return json.dumps({c:[OFFICE[c][0],MAIL.get(c,[''])[0]] for c in sorted({h['c'] for h in HOMES})},ensure_ascii=False,indent=0)
 def yen(n):return f'¥{n:,.0f}'
 def pref_rows(names):
     o=[]
@@ -98,5 +101,5 @@ def page(t):
 <h2>{P['read']}</h2><ul>{''.join(f'<li>{x}</li>' for x in P['reads'])}</ul>
 <h2>{P['towns']}</h2><p>{towns}{'。' if zh else '.'}</p><p>{P['towns2']}</p>
 <h2>{P['typ']}</h2><p>{e(P['typ2'])}</p>{T}<a class="go" href="{B}/checklist/">{P['go']}</a>
-<h2>{P['src']}</h2><p class="n">{P['src1']}</p><p class="n">{e(P['src2'])}</p><p class="n">{P['src3']}</p><script type="application/json" id="tx">{js}</script><script src="/assets/inquiry.js" defer></script><script src="/assets/homes.js" defer></script>'''
+<h2>{P['src']}</h2><p class="n">{P['src1']}</p><p class="n">{e(P['src2'])}</p><p class="n">{t.IQ['src3'] if LIVE else P['src3']}</p><script type="application/json" id="tx">{js}</script><script src="/assets/inquiry.js" defer></script><script src="/assets/homes.js" defer></script>'''
     return ('/homes/',e(P['title']),e(P['desc']),body)

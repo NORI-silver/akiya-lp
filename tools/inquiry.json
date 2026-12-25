@@ -1,5 +1,4 @@
 {
-  "to": "",
   "endpoint": "",
-  "keep_days": null
+  "keep_days": 90
 }
