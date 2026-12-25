@@ -18,6 +18,7 @@ def score(t,u,depth,near):
     if near:   # 空き家バンクのページから出るリンク
         if re.search(r'物件|一覧|売買|売却|売家|賃貸|登録(番号|No)|詳細|[NnＮ][oOｏ][.．]?\s*\d|第?\d+号|番号',t):s+=55
         elif re.fullmatch(r'\W*[\dA-ZＡ-Ｚ０-９-]{1,8}\W*|次.{0,5}',t):s+=40
+    if near and re.search(r'mode=detail|/detail/\d|/property/(?:page/)?\d',u):s+=120   # 物件1件のページ
     if re.search(r'申請|様式|要綱|補助|助成|特定空|計画|協議会|解体|除却|相談会|セミナー|登録したい|募集します|過去|成約',t):s-=70
     return s-6*depth
 def decode(b,ct):
@@ -52,7 +53,7 @@ def town(m):
             log['err']=log['err'] or f'{type(e).__name__} {getattr(e,"code","")}'.strip();continue
         if not h or not ok(real):continue
         log['pages']+=1;t=text(h);title=text((re.search(r'(?is)<title[^>]*>(.*?)</title>',h) or [0,''])[1])
-        near=bool(re.search(r'空き?家',title+anchor) or re.search(r'akiya',u,re.I));log['seen'].append([real,title[:80],anchor[:40]])
+        near=bool(re.search(r'空き?家',title+anchor) or re.search(r'akiya',u,re.I) or bank and d<3);log['seen'].append([real,title[:80],anchor[:40]])
         if near and (bank or '円' in t and re.search(r'物件|売買|賃貸|間取',t) or len(re.findall(r'(?i)\.pdf["\'?]',h))>2):   # 物件をPDFで出しているところも残す
             out.append({'code':m['code'],'url':real,'anchor':anchor,'title':title,'html':re.sub(r'(?is)<(script|style|svg|noscript)\b.*?</\1>|<!--.*?-->','',h)[:600000]});log['kept']+=1
         if d>=5:continue
