@@ -1,5 +1,5 @@
 """市区町村の公式サイトから、空き家バンクの物件のページをさがして読む（GitHub Actions で動かす）。
-使い方: python3 tools/crawl_towns.py 出力フォルダ 上位の数（国のデータで物件が多い順）
+使い方: python3 tools/crawl_towns.py 出力フォルダ 上位の数（国のデータで物件が多い順）｜listed（いま一覧にある市町だけ）
 - 公式サイトと同じドメインだけを読む。LIFULL HOME'S・アットホームなど民間のサイトは読まない
 - robots.txt を守り、1つのサイトには1.2秒以上あけて、最大45ページまで
 - 物件のことが書いてあるページのHTMLだけを pages.jsonl.gz に置く（公開しない。価格や広さだけを取り出すため）"""
@@ -65,7 +65,9 @@ def town(m):
 def main():
     out=sys.argv[1];os.makedirs(out,exist_ok=True);C=json.load(open(HERE+'/cities.json',encoding='utf-8'))
     n=collections.Counter(h['c'] for h in json.load(open(HERE+'/homes.json',encoding='utf-8'))['homes'])
-    C=sorted(C,key=lambda m:-n[m['code']])[:int(sys.argv[2])];logs=[]
+    if sys.argv[2]=='listed':on=set(json.load(open(HERE+'/offices.json',encoding='utf-8')));C=[m for m in C if m['code'] in on]
+    else:C=sorted(C,key=lambda m:-n[m['code']])[:int(sys.argv[2])]
+    logs=[]
     with cf.ThreadPoolExecutor(40) as ex,gzip.open(out+'/pages.jsonl.gz','wt',encoding='utf-8') as f:
         for r in cf.as_completed([ex.submit(town,m) for m in C]):
             try:pages,log=r.result()

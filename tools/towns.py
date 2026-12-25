@@ -136,7 +136,7 @@ LIST={
  'town.sayo.lg.jp/cms-sypher/teijyu/akiya/list.jsp':r'\n(?:【[^】\n]*】)*\s*([A-Z] ?\d+ ?R ?\d+(?:-\d+)?)',
  'city.shiso.lg.jp/cgi-bin/recruit.php/2/list':r'\n([A-Z]+ ?[-‐ー] ?\d+)\n(?=物件詳細)',
  'city.minamikyushu.lg.jp/cgi-bin/recruit.php/1/list':r'\nNo\.? ?(\d+) ?',
- 'city.niimi.okayama.jp/akurashi/customer/customer_search':r'\n(?=(?:(?:NEW|商談中|成約|成約済|交渉中)\n)*(?:販売価格|賃貸価格|賃料|家賃)\n)()',
+ 'city.niimi.okayama.jp/akurashi/customer/customer_search':r'(?<!NEW)(?<!商談中)(?<!交渉中)(?<!成約)(?<!成約済)\n(?=(?:(?:NEW|商談中|成約|成約済|交渉中)\n)*(?:販売価格|賃貸価格|賃料|家賃)\n)()',
  'city.matsusaka.mie.jp/soshiki/47/tourokubukken':r'\n登録番号 ?No\.? ?(\d+)\n',
  'city.tatsuno.lg.jp/iju/akiya-bank/':r'\n物件番号(\d+)\n(?=物件番号)',
  'town.tsukigata.hokkaido.jp/site/iju/1087':r'\n登録番号:No\.? ?(\d+)',

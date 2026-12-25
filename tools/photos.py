@@ -1,13 +1,16 @@
-"""物件の写真。Nori が31市町から掲載の許可を取った（2026-12-25 Nori「許可は事前に取ってるから自由に使っていいよ」）。
-1) python3 tools/photos.py refs pages.jsonl.gz  … 物件ごとの写真のURLを tools/photo_refs.json に書く
-2) python3 tools/photos.py get OUT               … 写真を取り込み、小さくして OUT に置く（GitHub Actions の photos が動かす。位置情報などは消える）
-3) 人・車のナンバー・表札などが写ったものを目で見て外し、残りを photos/ に置いて tools/photos.json に書く"""
-import collections,gzip,html,io,json,os,re,sys,threading,time,urllib.parse,urllib.request,urllib.robotparser
+"""物件の写真。31市町の掲載の許可は Nori が取った（2026-12-25 Nori「許可は事前に取ってるから自由に使っていいよ」）。
+1) python3 tools/photos.py refs pages.jsonl.gz … 物件ごとの写真のURLを tools/photo_refs.json に書き、使わなくなった写真を photos/ から消す
+2) python3 tools/photos.py get OUT … まだ見ていない写真だけを取り込み、小さくして OUT に置く（位置情報などは消える）。GitHub Actions で動かす
+3) OUT の写真を1枚ずつ見る。人・車のナンバー・表札・書類・個人の持ち物が分かるもの、間取り図や地図は、名前を tools/photo_no.json の no に足す。写真に「商談中」「交渉中」と書いてあるものは talk に足す（refs がその物件を一覧から外す）。残りを photos/ に置く
+ファイル名は写真のURLから作る。photos/ に無い写真はサイトに出ない（見ていない写真が出ることはない）"""
+import collections,gzip,hashlib,html,io,json,os,re,sys,threading,time,urllib.parse,urllib.request,urllib.robotparser
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 MAX=5   # 1件に載せる枚数
 BAD=re.compile(r'(?i)\.(?:svgz?|gif)\b|/theme/|/img/|/img_|/design|/assets|logo|icon|spacer|banner|madori|btn|_template_|access_log|get_trend|qr|%E5%A3%B2|%E8%B3%83|チラシ')
 BADALT=re.compile(r'間取|地図|マップ|内覧申込|補助金|お問い?合わ?せ|アイコン|ロゴ|平面図|配置図|ハザード|区域|チラシ|QR|公図|バナー')
 BEFORE={'163431','242080','285013'}   # 一覧で、写真が物件番号の前にある市町
+name=lambda u:hashlib.sha1(u.encode()).hexdigest()[:12]+'.webp'
+SHOW=os.path.join(os.path.dirname(HERE),'photos')
 ink=lambda s:len(re.sub(r'[\s|]','',s))
 def images(p,plain):
     """ページの写真を [文字数で数えた位置, URL, 説明] で返す。サムネイルは、リンク先の大きい写真にかえる"""
@@ -61,14 +64,24 @@ def refs(src):
             if u not in [x[0] for x in r]:r.append((u,alt))
         r.sort(key=lambda x:0 if re.search('外観|全景',x[1]) else 1)
         if r:out['-'.join((h['c'],h['no'],h['k'][0]))]=[u for u,_ in r[:MAX]]
+    talk=set(json.load(open(HERE+'/photo_no.json'))['talk']);gone={k for k,v in out.items() if any(name(u) in talk for u in v)}
+    if gone:
+        s=open(HERE+'/listings.json',encoding='utf-8').read().split('\n');body=[l.rstrip(',') for l in s[1:-2]]
+        body=[l for l in body if '-'.join(((h:=json.loads(l))['c'],h['no'],h['k'][0])) not in gone]
+        open(HERE+'/listings.json','w',encoding='utf-8').write(s[0]+'\n'+',\n'.join(body)+'\n'+s[-2]+'\n')
+        print('写真に商談中と書いてある物件を外した',sorted(gone));out={k:v for k,v in out.items() if k not in gone};H=[h for h in H if '-'.join((h['c'],h['no'],h['k'][0])) not in gone]
     json.dump(out,open(HERE+'/photo_refs.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)
+    keep={name(u) for v in out.values() for u in v}
+    for f in os.listdir(SHOW) if os.path.isdir(SHOW) else []:
+        if f not in keep:os.remove(f'{SHOW}/{f}')
     C={m['code']:m['name'] for m in json.load(open(HERE+'/cities.json',encoding='utf-8'))};n=collections.Counter(h['c'] for h in H);w=collections.Counter(k[:6] for k in out)
     print(len(out),sum(map(len,out.values())),' '.join(f'{C[c]}{w[c]}/{n[c]}' for c in n))
 def get(out):
     from PIL import Image,ImageOps
     UA='akiya-listings-bot/1.0';R=json.load(open(HERE+'/photo_refs.json',encoding='utf-8'));os.makedirs(out,exist_ok=True);log={};by=collections.defaultdict(list)
-    for k,v in R.items():
-        for i,u in enumerate(v):by[urllib.parse.urlsplit(u).netloc].append((f'{k}-{i}',u))
+    x=json.load(open(HERE+'/photo_no.json'));done={*x['no'],*x['talk'],*(os.listdir(SHOW) if os.path.isdir(SHOW) else [])}
+    for u in dict.fromkeys(u for v in R.values() for u in v):
+        if name(u) not in done:by[urllib.parse.urlsplit(u).netloc].append((name(u),u))
     def host(h,xs):
         rp=urllib.robotparser.RobotFileParser()
         try:rp.parse(urllib.request.urlopen(urllib.request.Request(f'https://{h}/robots.txt',headers={'User-Agent':UA}),timeout=20).read().decode('utf-8','replace').splitlines())
@@ -76,15 +89,16 @@ def get(out):
             if e.code in(401,403) or e.code>=500:log[h]=f'robots {e.code}';return
             rp.parse([])
         except Exception as e:log[h]=f'robots {e}';return
-        for name,u in xs:
-            if not rp.can_fetch(UA,u):log[name]='robots';continue
+        for n,u in xs:
+            if not rp.can_fetch(UA,u):log[n]='robots';continue
             try:
                 q=urllib.parse.quote(u,safe=':/?&=%+,;@~()!$*')
                 b=urllib.request.urlopen(urllib.request.Request(q,headers={'User-Agent':UA}),timeout=30).read(25_000_000)
                 im=ImageOps.exif_transpose(Image.open(io.BytesIO(b))).convert('RGB')
-                if min(im.size)<150:log[name]=f'small {im.size}'
-                else:im.thumbnail((720,720));im.save(f'{out}/{urllib.parse.quote(name,safe="-")}.webp',quality=66,method=5)
-            except Exception as e:log[name]=f'{type(e).__name__} {e}'[:120]
+                if min(im.size)<150:log[n]=f'small {im.size}'
+                else:
+                    im.thumbnail((720,720));im.save(f'{out}/{n}',quality=62,method=6)
+            except Exception as e:log[n]=f'{type(e).__name__} {e}'[:120]
             time.sleep(.8)
     T=[threading.Thread(target=host,args=a) for a in by.items()];[t.start() for t in T];[t.join() for t in T]
     json.dump(log,open(out+'/log.json','w'),ensure_ascii=False,indent=0);print(len(os.listdir(out))-1,'枚',len(log),'件は取れない')

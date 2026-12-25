@@ -4,6 +4,7 @@ HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 OUT=sys.argv[1] if len(sys.argv)>1 else "/tmp/site-out"
 # ページごとの更新日。直したページと、足したページだけ書き足す（書かないページは 2026-12-24）
 DATES={p:'2026-12-25' for p in('/','/homes/','/guide/how-to-buy-an-akiya/','/about/')}
+DATES['/homes/']=json.load(open(HERE+'/listings.json',encoding='utf-8'))['checked']   # 物件のページは、公式ページを確かめた日
 from theme import *
 import homes,text_en,text_hans,text_hant
 CSS='''*{box-sizing:border-box}html{color-scheme:only light;background:#fff}body{margin:0;color:#1d2326;background:#fff;font:400 17px/1.9 "Noto Sans JP","Hiragino Sans",system-ui,sans-serif}
@@ -25,7 +26,7 @@ def site(out,host,head,css,sets):
       for p,t,d,body in pages:
         u=f'https://{host}{base}{p}';h1=re.search(r'<h1>(.*?)</h1>',body)[1]
         ld={'@context':'https://schema.org','@type':'WebSite' if p=='/' else 'Article','name' if p=='/' else 'headline':name if p=='/' else re.sub('<.*?>','',h1),'url':u,'inLanguage':lang}
-        if p!='/':ld|={'datePublished':'2026-12-25' if p=='/homes/' or base else '2026-12-24','dateModified':DATES.get(p,'2026-12-24') if not base else '2026-12-25','description':d}
+        if p!='/':ld|={'datePublished':'2026-12-25' if p=='/homes/' or base else '2026-12-24','dateModified':DATES.get(p,'2026-12-24') if not base or p=='/homes/' else '2026-12-25','description':d}
         lg='<div class="lg">'+''.join(f'<span lang="{l}" aria-current="true">{n}</span>' if l==lang else f'<a href="{b}{p}" lang="{l}" hreflang="{l}">{n}</a>' for l,b,n in LANGS)+'</div>'
         os.makedirs(out+base+p,exist_ok=True)
         open(out+base+p+'index.html','w').write(f'''<!doctype html>
@@ -36,7 +37,7 @@ def site(out,host,head,css,sets):
 <script src="/assets/ga.js" defer></script>
 {head}<style>{css}</style><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script></head>
 <body><header><div class="w"><a class="b" href="{base}/">{name}</a>{''.join(f'<a href="{base}{a}">{b}</a>' for a,b in nav)}</div><div class="w">{lg}</div></header><main class="w">{body}</main><footer><div class="w">{foot}</div></footer></body></html>''')
-    open(out+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://{host}{b}{p[0]}</loc><lastmod>{DATES.get(p[0],"2026-12-24") if not b else "2026-12-25"}</lastmod></url>' for _,b,_,_,_,pages in sets for p in pages)+'</urlset>\n')
+    open(out+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://{host}{b}{p[0]}</loc><lastmod>{DATES.get(p[0],"2026-12-24") if not b or p[0]=="/homes/" else "2026-12-25"}</lastmod></url>' for _,b,_,_,_,pages in sets for p in pages)+'</urlset>\n')
     open(out+'/robots.txt','w').write(f'User-agent: *\nAllow: /\n\nSitemap: https://{host}/sitemap.xml\n');open(out+'/CNAME','w').write(host+'\n');open(out+'/.nojekyll','w').close()
     os.makedirs(out+'/assets');open(out+'/assets/ga.js','w').write(open(HERE+'/ga.tpl.js').read().replace('__HOST__',host).replace('__TOOLS__','["b"]'))
 T=lambda rows:'<div class="t"><table>'+''.join('<tr>'+''.join(f'<{"th" if i==0 or j==0 else "td"}>{c}</{"th" if i==0 or j==0 else "td"}>' for j,c in enumerate(r))+'</tr>' for i,r in enumerate(rows))+'</table></div>'
