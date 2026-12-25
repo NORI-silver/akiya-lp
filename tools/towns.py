@@ -8,7 +8,7 @@ def plain(h):
     h=re.sub(r'(?i)</t[dh]>','|',h);h=re.sub(r'(?i)</tr>|<br\s*/?>|</(p|li|h\d|div|dd|dt)>','\n',h)
     h=unicodedata.normalize('NFKC',html.unescape(re.sub(r'<[^>]+>','',h))).replace('\u200b','').replace('\ufeff','')
     h=re.sub(r'[ \t]+',' ',h);return re.sub(r'\s*\n[\s|]*','\n',h)
-STOP=re.compile(r'交渉(?:中|成立|予定)|商談中|成約|仲介業者と決定|契約済|契約予定|契約手続|受付休止|受付停止|受付終了|募集停止|募集終了|売約|申込あり|取下げ|取り下げ|一時停止|見学停止|売却済|賃貸成約|成約見込|取り?扱い?終了|登録取消|掲載終了')
+STOP=re.compile(r'交渉(?:中|成立|予定)|商談中|成約|仲介業者と決定|契約済|契約予定|契約手続|受付休止|受付停止|受付終了|募集停止|募集終了|売約|申込あり|取下げ|取り下げ|一時停止|見学停止|売却済|賃貸成約|成約見込|取り?扱い?終了|登録取消|掲載終了|満室|お\s*試\s*し')
 NUM=r'(?<![\d,.])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)'
 MONEY=re.compile(NUM+r' ?億 ?(?:'+NUM+r' ?万)? ?円|'+NUM+r' ?万 ?(?:(\d) ?千)? ?円|(?<![\d,])(\d{1,3}(?:,\d{3})+) ?円|(?<![\d,.])(\d{1,2}) ?千 ?円')
 f=lambda s:float(s.replace(',',''))
@@ -52,7 +52,7 @@ def fields(t,land=False):
         a=[f(m[1]) for m in re.finditer(r'(?<!\d)[12]階(?:面積)?[\s|:]*'+NUM+r' ?(?:m2|平方メートル)',t)]
         if 0<len(a)<3 and re.search(r'(?<!\d)1階(?:面積)?[\s|:]*\d',t):fl=round(sum(a),2)
     h=re.search(r'空き?(家|地)(?!バンク|情報|検索|\(|・|物件)|物件内容:? ?(建て?物|土地|空地)|^\s*([家地])[-‐]',t[:260])
-    if re.search(r'\n売り?地\n|】 ?土地|物件種別[\s|]*(?:土地|宅地|空き?地)|取引形態[\s|]*売り?地|^\s*土地番号',t):land=True
+    if re.search(r'\n売り?地\n|】 ?土地|物件種別[\s|]*(?:土地|宅地|空き?地)(?![及・付]|と建)|取引形態[\s|]*売り?地|^\s*土地番号',t):land=True
     elif h:land=any(g in('地','土地','空地') for g in h.groups())   # 1件の見出しに書いてあれば、それに従う
     if not lay and not fl and (re.search(r'売り?地|更地|土地のみ|土地情報',t) or re.search(r'土地 ?(?:\n|-)',t[:120])):land=True
     r={'l':None if land else lay and lay[1]+lay[2].upper(),'f':None if land else fl,'g':lot,'y':None if land else year(t),
@@ -65,13 +65,17 @@ def when(s):
     m=re.search(r'(昭和|平成|令和) ?(\d+|元)',s)
     return {'昭和':1925,'平成':1988,'令和':2018}[m[1]]+(1 if m[2]=='元' else int(m[2])) if m else None
 # 町名だけ（番地は取らない）。項目名の無い表は、市区町村ごとの並びで読む
-ROW={'184233':r'^\n[^\n]+\n([^\n|]+)','045811':r'^\n[^\n]+\n([^\n|]+)','362085':r'^\n\d+号\|?\n(?:見学予定[^\n]*\n)?([^\n|]+)','163422':r'\n([^\n|]+)\|[\s|]*$','242039':r'^\n?物件番号[\d-]+(?:※[^:]*)?:([^\n|]+)','422070':r'^No[^\n]*?】([^\n(]+)','202045':r'物件住所:([^\n]+)'}
+ROW={'184233':r'^\n[^\n]+\n([^\n|]+)','045811':r'^\n[^\n]+\n([^\n|]+)','362085':r'^\n\d+号\|?\n(?:見学予定[^\n]*\n)?([^\n|]+)','163422':r'\n([^\n|]+)\|[\s|]*$','242039':r'^\n?物件番号[\d-]+(?:※[^:]*)?:([^\n|]+)','422070':r'^No[^\n]*?】([^\n(]+)','202045':r'物件住所:([^\n]+)',
+ '082112':r'登録物件\d+ ([^\s【]+)','082350':r'\(つくばみらい市([^)\d]+)','082261':r'^\nNo\.\d+\|\n([^\n|]+)','082368':r'^\n\d+\|\n([^\n|]+)','092118':r'^\n物件番号\([\d-]+\)矢板市([^\s]+)','093840':r'円(?:/月)? ?[^\n(]+\(([^)]+)\)','094072':r'・那須町(?:大字)?([^)\n]+)\)','102083':r'^\n\d+\|\n([^\n|]+)',
+ '093432':r'茂木町大字([^\n|]+)','122106':r'^\nNo\.? ?\d+\.([^_\n]+)_','122351':r'番物件[^\n]*\n([^\n|]+)','122360':r'】([^ \n]+地区)','124419':r'No\.\d+\(([^)]+)\)','133078':r'物件\(([^)]+)\)'}
 def district(t,c,name):
-    m=re.search(ROW[c],t) if c in ROW else re.search(r'(?:物件所在地|所在地)[\s|:】]*(?:樺戸郡)?([^\n|<]{2,40})',t) or re.search('('+name+r'[^\n|<]{2,30})',t)
+    m=re.search(ROW[c],t) if c in ROW else None
+    if not m and (c not in ROW or c in KANTO):m=re.search(r'(?:物件所在地|所在地)[\s|:】]*(?:樺戸郡)?([^\n|<]{2,40})',t) or re.search('('+name+r'[^\n|<]{'+('1' if c in KANTO else '2')+',30})',t)
     if not m:return None
-    s=re.sub(r'^.*?[都道府県](?=.{2,}[市町村])|^(?:佐用|樺戸)郡','',m[1].strip());s=re.sub('^'+name,'',s).replace('大字','')
+    s=re.sub(r'^.*?[都道府県](?=.{2,}[市町村])|^(?:佐用|樺戸)郡','',m[1].strip());s=re.sub(r'^.{2,4}郡(?='+name+')','',s);s=re.sub('^'+name,'',s).replace('大字','')
     s=re.match(r'\s*((?:\d+(?=条|丁目)|[^\d\s(（|【<※,、。・:~])*)',s)[1];s=re.sub(r'(?:字|番地|の)$','',s)
-    return s if len(s)<=14 and re.search('[一-龥]',s) and not re.search(r'では|支所|^面積|字なし|PDF|物件|詳細|売買|賃貸|写真|万円',s) else None
+    if c in KANTO:s=re.sub(r'(?<=..)字.+$','',s)
+    return s if len(s)<=14 and re.search('[一-龥]',s) and not re.search(r'では|支所|^面積|字なし|PDF|物件|詳細|売買|賃貸|写真|万円|公式|ホームページ|価格|空き家',s) else None
 def more(t,land):
     """くわしい情報。翻訳できるよう、決まった値だけにする（文章は取り出さない）"""
     r={};g=lambda rx:re.search(rx,t)
@@ -158,7 +162,7 @@ LIST.update({
  'town.tohnosho.chiba.jp/cgi-bin/recruit.php/1/list':r'\n(?=[^\n]+\n(?:売買|賃貸)[^\n]*\n(?:[^\n]{1,8}\n){0,3}物件番号:\d)()',
  'town.okutama.tokyo.jp/cgi-bin/recruit.php/1/list':r'\n物件番号:(\d+)\n',
  'city.chikusei.lg.jp/akiya/akiya.php':r'\n物件番号:(\d+)','city.sakuragawa.lg.jp/akiya/akiya.php':r'\n物件番号:(\d+)','city.namegata.ibaraki.jp/akiya/akiya.php':r'\n物件番号:(\d+)',
- 'town.ibaraki-yachiyo.lg.jp/akiya.php':r'\n物件番号:(\d+)','town.hatoyama.saitama.jp/akiya.php':r'\n【?物件番号:(\d+)','town.mashiko.lg.jp/mashikonokurashi/akiya.php':r'\n(?:登録|物件)番号:(\d+)',
+ 'town.ibaraki-yachiyo.lg.jp/akiya.php':r'\n物件番号:(\d+)','town.hatoyama.saitama.jp/akiya.php':r'\n【?物件番号:(\d+)','town.mashiko.lg.jp/mashikonokurashi/akiya.php':r'\n登録番号 \| (\d+)(?=\n)',
  'town.mutsuzawa.chiba.jp/akiya':r'\nNo\.(\d+) ',
  'akiya-bank/page002897':r'\n登録物件番号\|\n?(\d+)','akiya-bank/page007096':r'\n登録物件番号\|\n?(空き地\d+)',
  'akiya-bank/exercise/akiyabaikyaku':r'\n(?:空[家地])No\.? ?(\d+)',
@@ -176,37 +180,60 @@ LIST.update({
  'vill.hinohara.tokyo.jp/0000000581':r'\n(?:売買|賃貸)物件\([^)]*\)物件番号(\d+)','city.sosa.lg.jp/page/page000263':r'\n(\d{2})\|\n(?=\d+番物件)',
  'town.nagara.chiba.jp/soshiki/2/1628':r'\n(\d{2,3})\|','akiyabank/3962':r'\n登録番号 ?(S\d+-\d+)\n','city.ota.gunma.jp/page/1150':r'\n(R\d+-\d+)\|\n',
  'town.ami.lg.jp/0000009864':r'\n物件登録番号 No\.(\d+)','info-0000005214':r'\n(\d{6})\|\n','akiya/page004131':r'\nNo\.(\d+)\|\n','info-0000003952':r'\n物件番号【([^】]+?)号?】',
+ 'nakagawa.lg.jp/archives/property':r'\nNo\.(\d+)\n',
  'akiya_taisaku/202303310952':r'\nNo\.(\d+) ?【',
 })
-PAGE.update({'sumai/akiyabank/':r'空[家地]バンクNo\.? ?(\d+)','sumai-joho/akiya-taisaku/':r'物件詳細ページNo\.? ?(\d+)','city.itako.lg.jp/akiya/':r'^物件No\.? ?([A-Z]-\d+)',
+PAGE.update({'sano.lg.jp/cgi-bin/recruit.php/2/detail':r'登録番号(\d+-\d+)','kisarazu.lg.jp/soshiki/toshiseibi/jutaku/1/bukkennitirann/':r'物件概要\(([AT]\d+)\)','akiya/living/000097/000381/p':r'【(R?\d+-\d+)・','sumai/akiyabank/':r'空[家地]バンクNo\.? ?(\d+)','sumai-joho/akiya-taisaku/':r'物件詳細ページNo\.? ?(\d+)','city.itako.lg.jp/akiya/':r'^物件No\.? ?([A-Z]-\d+)',
  'akiya-bank/exercise/akiya':r'物件詳細ページ 空[家地]No\.? ?(\d+)','town.shioya.tochigi.jp/':r'登録番号No\.(\d+)','akiyabanku/akiyajoho/':r'登録ナンバー ?([A-Z]?\d+-\d+)',
  'akiyabank_bukken/':r'登録番号([RH]\d+-\d+)','city.annaka.lg.jp/':r'^No\.? ?(\d+)\(','akiya-taisaku/page':r'空き家バンク登録物件\(No\.? ?(\d+)\)','1000929/1008111/':r'空き?[家地]バンク物件No\.? ?(\d+)',
  'town.oarai.lg.jp/akiyabank/':r'物件詳細\((\w+)\)','town.nagara.chiba.jp/soshiki/2/':r'空き家物件ナンバー(\d+)','city.sammu.lg.jp/kurashi/jyutaku/akiya/':r'登録番号([A-Z]?\d+-\d+)',
  'teiju/jutaku/akiya_':r'^(\d+-\d+) .*物件','akiyasumai/akiyajyouhou/':r'物件情報詳細\(([家土][-ー]\d+)'})
 # 1件1ページだが、番号が題名に無いところ: 本文から番号をとる
-BODY={'akiya.php?mode=detail':r'物件番号[:|\s]*(\d+)','searchHouseDetail.do':r'物件番号:\s*(\d+)','town.yamakita.kanagawa.jp/':r'\nNo\.(\d{5,6})\n','site/teiju-syoushi/akiya-':r'\n物件No\.\|\n(\S+)'}
+BODY={'tsukuba.lg.jp/cgi-bin/recruit.php/2/detail':r'\n物件番号(\d+)\n','okutama.tokyo.jp/cgi-bin/recruit.php/1/detail':r'\n物件番号[:|\s]*(\d+)','tohnosho.chiba.jp/cgi-bin/recruit.php/1/detail':r'物件番号:(\d+)','akiya.php?mode=detail':r'(?:物件番号|登録番号)[:|\s]*(\d+)','nakagawa.lg.jp/archives/property/':r'物件情報\nNo\.(\d+)\n','searchHouseDetail.do':r'物件番号:\s*(\d+)','town.yamakita.kanagawa.jp/':r'\nNo\.(\d{5,6})\n','site/teiju-syoushi/akiya-':r'\n物件No\.\|\n((?:土地)?\d+)\|'}
 # 一覧の下の、成約した物件の欄の見出し。ここから先は読まない
 END={'city.kisarazu.lg.jp/':r'\n契約済・取消','soshiki/37/1359':r'\n成約済物件','page100050':r'\n成約済み物件','0000007702':r'\n[^\n]*成約物件','soshiki/2/1628':r'\n[^\n]*成約済み物件情報','akiya-bank/page002897':r'\n交渉中物件','akiya-bank/page007096':r'\n交渉中物件','registered_property_info':r'最終更新日'}
-def tidy(u,t):
-    """項目名が無い表に、項目名を足す。選ばれていない「□」は消す"""
+# 市町ごとの書き方のちがいを、読む前にそろえる: コード → (正規表現, 置きかえ)
+FIX={
+ '082058':[(r'建物面積\((\d階)\)',r'\1面積'),(r'建物面積 計','建物面積')],
+ '082112':[(r'\|\n([\d.,]+m2)(?:\n畑[^\n]*)?\|?\n([\d.,]+m2|-)\|',r'|\n敷地面積 \1\n延床面積 \2\n'),(r'(\n[\d,]+万)(?=\n)',r'\1円')],   # 項目名が無い
+ '082236':[(r'(?:公簿|実測)面積','敷地面積'),(r'坪[\d.,]+ ?万?円','要相談'),(r'建物:<1階>[^計]*計:','建物:'),(r'[\d.]+平方メートルの内(?=\d)','')],   # 坪単価は総額と取りちがえるので読まない
+ '092045':[(r'\n\d+平方メートル(?:以上|未満)[^\n]*','')],
+ '092142':[(r'\n面積\|(?=\d)','\n敷地面積|'),(r'敷地全体面積','敷地面積'),(r'設備・条件\|[\s\S]*?(?=\n【R?\d+-\d+・|$)','')],
+ '093432':[(r'(\d万)(?=/月|\()',r'\1円')],
+ '094111':[(r'建物(\d)階の面積',r'\1階面積')],
+ '122351':[(r'(万円)\|?\n(?:\(母屋\)\n)?([\d.,]+平方メートル)\|?\n([\d.,]+平方メートル)',r'\1\n建物面積 \2\n土地面積 \3')],
+ '123498':[(r'(\n[^\n]*土地[^\n]*\n(?:売買|賃貸)[^\n]*\n)',r'\1物件種別 土地\n')],
+ '133086':[(r'物件の種別','物件種別')],'142174':[(r'物件住所地','所在地')],'143642':[(r'住所:','所在地:'),(r'(?:管理費|修繕積立金|共益費)[^\n]*','')],
+}
+def tidy(c,t):
+    """選ばれていない「□」を消し、階数や面積の書き方をそろえる"""
     if '■' in t:t=re.sub(r'□ ?[^\s|□■]+','',t).replace('■','')
-    if 'registered_property_info' in u:t=re.sub(r'\|\n([\d.,]+m2)(?:\n畑[^\n]*)?\|?\n([\d.,]+m2|-)\|',r'|\n敷地面積 \1\n延床面積 \2\n',t)
-    if 'page/page000263' in u:t=re.sub(r'(万円)\|?\n(?:\(母屋\)\n)?([\d.,]+平方メートル)\|?\n([\d.,]+平方メートル)',r'\1\n建物面積 \2\n土地面積 \3',t)
+    t=re.sub(r'(?:(\d)階建て?|平屋建?て?) ?([\d.,]+ ?(?:m2|平方メートル))',lambda m:f'{m[2]}\n階数 {m[1] or 1}階',t).replace('補修の要・不要','補修の要否')
+    if c=='122262':   # 項目名の行と値の行に分かれている表
+        def pair(m):
+            k=m[1].split('|');v=m[2].split('|');return '\n'+'\n'.join(a+' '+b.strip().replace('\n',' ') for a,b in zip(k,v))+'\n'
+        t=re.sub(r'\n(?:基本情報 |設備等 )?((?:取引形態|水道)\|[^\n]+)\|\n((?:[^|]*\|){6,8})',pair,t)
+    for a,b in FIX.get(c,()):t=re.sub(a,b,t)
     return re.sub(r'\n((?:昭和|平成|令和|大正)(?:\d+|元)年)\|',r'\n建築年 \1|',t)
 IDIN=re.compile(r'(?:物件登録番号|管理番号|登録番号|物件番号)[\s|::]*([\w-]+)')
 def blocks(p):
     """ページ → (物件番号, 本文, 1件1ページか, 土地の欄か)"""
     t='\n'+plain(p['html']);ti=unicodedata.normalize('NFKC',p['title']);u=p['url']
-    if p['code'] in KANTO:t=tidy(u,t)
+    if p['code'] in KANTO:t=tidy(p['code'],t)
     for k,rx in PAGE.items():
         m=k in u and re.search(rx,ti)
         if m:
-            i=t.rfind(ti[:14]);b=t[max(i,0):];e=re.search(r'お問い?合わ?せ先|このページに関する|この記事に関する|このページを見ている|\n絞り込み検索|\n物件種別\n売買\n',b[60:])
+            i=t.rfind(ti[:14])
+            if p['code'] in KANTO:   # 題名と同じ見出しのうち、すぐ下に物件の表があるもの
+                a=[x.start() for x in re.finditer(re.escape(m[0].strip()),t)];g=[x for x in a if re.search(r'(?:所在地|住所地|地域)[|:\s]',t[x:x+700])] or [x for x in a if re.search(r'円|m2|平方メートル',t[x:x+900])];i=(g or a or [0])[-1]
+            b=t[max(i,0):];e=re.search(r'お問い?合わ?せ先|このページに関する|この記事に関する|このページを見ている|\n絞り込み検索|\n物件種別\n売買\n',b[60:])
             yield m[1],(ti+'\n'+b[:60+e.start()] if e else ti+'\n'+b[:3000]),True,'土地情報' in ti or bool(re.search(r'\n売り?地\n',b[:300]));return
     for k,rx in BODY.items():
         m=k in u and re.search(rx,t)
         if m:
-            i=t.rfind('\n'+ti[:12],0,m.start());b=t[max(i,0):];e=re.search(r'お問い?合わ?せ先|問い合わせ先|このページに関する|印刷する',b[60:])
+            a=[x.start() for x in re.finditer(rx,t) if x[1]==m[1]];b=t[([x for x in a if re.search('所在地',t[x:x+700])] or a)[-1]:]
+            if 'yamakita' in u or 'matsuda' in u:b=t[max(t.rfind('\n'+ti[:12],0,m.start()),0):]   # 見出しに価格や間取りがある
+            e=re.search(r'お問い?合わ?せ先|問い合わせ先|お問い合わせ\n|このページに関する|印刷する|担当不動産業者|\n新着物件|周辺マップ',b[60:])
             yield m[1],(b[:60+e.start()] if e else b[:3000]),True,bool(re.search(r'\n売地',b[:400]));return
     for k,rx in LIST.items():
         if k in u:
@@ -216,7 +243,7 @@ def blocks(p):
                 if e:t=t[:m.end()+e.start()]
             ms=list(re.finditer(rx,t))
             for i,m in enumerate(ms):
-                b=t[m.start():ms[i+1].start() if i+1<len(ms) else m.start()+700];b=b[:1500];no=m[1] or (IDIN.search(b) or [0,''])[1]
+                b=t[m.start():ms[i+1].start() if i+1<len(ms) else m.start()+700];b=re.split(r'\n(?:賃貸物件一覧|空き地\n空き地の登録)',b[:1500])[0];no=m[1] or (IDIN.search(b) or [0,''])[1]
                 head=[x[1] for x in re.finditer(r'\n[^\n]{0,8}(空き?家|空き?地)[^\n]{0,8}(?=\n)',t[:m.start()])]
                 yield no,b,False,bool(head) and '地' in head[-1] and '家' not in head[-1];
             return
@@ -224,8 +251,15 @@ KANTO=set(json.load(open(HERE+'/bank_urls.json',encoding='utf-8')))
 def main():
     src,day=sys.argv[1:3];P=[json.loads(l) for l in gzip.open(src,'rt',encoding='utf-8')];out={};st=collections.defaultdict(collections.Counter)
     dead=set();NAME={m['code']:m['name'] for m in json.load(open(HERE+'/cities.json',encoding='utf-8'))};paged={p['code'] for p in P if any(b[2] for b in blocks(p))}
+    now=collections.defaultdict(set)   # 関東は、いまの一覧にのっている番号だけにする（取り下げた物件のページが残っている市町がある）
+    norm=lambda no:re.sub(r'[\s‐ー]','-',no.lstrip('0'))
+    for p in P:
+        if p['code'] in KANTO:
+            for b in blocks(p):
+                if not b[2] and b[0]:now[p['code']].add(norm(b[0]))
     for p in P:
         for no,b,single,sec in blocks(p):
+            if single and now.get(p['code']) and norm(no) not in now[p['code']]:st[p['code']]['一覧に無い']+=1;continue
             c=p['code'];key=(c,re.sub(r'[\s‐ー]','-',no.lstrip('0')) if no else None);two=c in paged
             if not no:st[c]['番号なし']+=1;continue
             if '佐渡島' in b[:60]:b=b[:b.find('\n')]+b[max(b.find('物件概要'),0):]   # 上の価格の変更の記録を読まない
@@ -235,10 +269,13 @@ def main():
             if q and '受付中' not in q[1]:dead.add((*key,sec));continue
             chk=b[:260] if single else b
             if single:chk+='\n'.join(l for l in plain(p['html']).split('\n') if len(l)<140 and re.search(r'(?<![\w-])'+re.escape(no)+r'(?![\w-])',l))   # 見出しだけに「交渉中」と書くところがある
-            if STOP.search(re.sub(r'成約(?:時|の際|促進|した場合|後)','',chk)):dead.add(key if two else (*key,sec));continue
+            if STOP.search(re.sub(r'成約(?:時|の際|促進|した場合|後|奨励)','',chk)):dead.add(key if two else (*key,sec));continue
             land,sale,rent,x=fields(b,land=sec)
             if sale is None and rent is None and not re.search(r'相談|要問|0円',b):st[c]['価格も相談も無い']+=1
             k='land' if land else 'rent' if sale is None and (rent is not None or (re.search('賃貸|賃料',b) and not re.search('売買|売却|販売',b))) else 'buy'
+            if c in KANTO:
+                if no.startswith('土') or c=='093424' and single and not {'f','l','y'}&x.keys():k='land'   # 益子町の1件のページには種別が無い
+                if rent and sale==rent*12:sale=None   # 年額と月額の両方が書いてある
             r={'no':no,'k':k,'c':c,'p':rent if k=='rent' else sale,'r':rent if k!='rent' else None,'u':p['url'],'a':district(b,c,NAME[c]),**x,**more(b,land)};r={a:v for a,v in r.items() if v is not None}
             if not two:key=(*key,sec,k)   # 一覧だけの市区町村は、家と土地・売買と賃貸で番号が重なることがある
             o=out.get(key)
@@ -251,7 +288,9 @@ def main():
     M={}   # 同じ番号の土地が売買と賃貸の両方に出ていたら、1件にまとめる
     for v in L:
         i=(v['c'],v['no'],v['k']);M[i]={**v,**M[i]} if i in M else v
-    L=list(M.values());C={m['code']:m for m in json.load(open(HERE+'/cities.json',encoding='utf-8'))}
+    L=list(M.values());dup={(v['c'],v['p'],v['g']) for v in L if v['k']=='buy' and 'p' in v and 'g' in v}
+    L=[v for v in L if not(v['c'] in KANTO and v['k']=='land' and (v['c'],v.get('p'),v.get('g')) in dup)]   # 同じ物件が、家と土地の両方の一覧に出ている
+    C={m['code']:m for m in json.load(open(HERE+'/cities.json',encoding='utf-8'))}
     for v in L:st[v['c']][v['k']]+=1
     for k in dead:st[k[0]]['交渉中など']+=1
     for c,n in st.items():print(C[c]['name'],dict(n))

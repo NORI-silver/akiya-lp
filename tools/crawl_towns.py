@@ -69,6 +69,7 @@ def main():
     n=collections.Counter(h['c'] for h in json.load(open(HERE+'/homes.json',encoding='utf-8'))['homes'])
     if sys.argv[2]=='listed':on=set(json.load(open(HERE+'/offices.json',encoding='utf-8')));C=[m for m in C if m['code'] in on]
     elif sys.argv[2]=='bank':C=[m for m in C if m['code'] in BANK]
+    elif re.fullmatch(r'\d{6}(,\d{6})*',sys.argv[2]):C=[m for m in C if m['code'] in sys.argv[2].split(',')]
     elif re.fullmatch(r'\d\d(,\d\d)*',sys.argv[2]):C=[m for m in C if m['code'][:2] in sys.argv[2].split(',')]   # 1けたの県も 08 と書く
     else:C=sorted(C,key=lambda m:-n[m['code']])[:int(sys.argv[2])]
     logs=[]
