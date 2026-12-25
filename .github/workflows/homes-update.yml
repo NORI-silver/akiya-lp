@@ -1,0 +1,39 @@
+# 空き家の登録物件（国土交通省の公開データ）に新しいものが出ていないかを週1回見る。
+# 変わっていたら、ページまで作り直してブランチ data/homes-update に置き、Issue で知らせる。main は書きかえない。
+name: homes-update
+on:
+  schedule:
+    - cron: '0 0 * * 1' # 毎週月曜 9:00（日本時間）
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: homes-update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 取り込む
+        run: python3 tools/fetch_homes.py
+      - name: 変わっていたら、作り直してブランチに置く
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- tools/homes.json; then echo "変わりなし"; exit 0; fi
+          python3 tools/build.py /tmp/site
+          rm -rf tools/__pycache__
+          cp -r /tmp/site/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -B data/homes-update
+          git add -A
+          git commit -qm "空き家の登録物件を新しい公開データに差しかえ"
+          git push -q -f origin data/homes-update
+          n=$(gh issue list --state open --search "空き家の登録物件に新しいデータ in:title" --json number --jq '.[0].number')
+          [ -n "$n" ] || gh issue create --title "空き家の登録物件に新しいデータがあります" --body "ブランチ data/homes-update に作り直したページを置きました。確かめてから main に取り込んでください。$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...data/homes-update"
