@@ -1,0 +1,25 @@
+# 31市町の公式サイトから、いま載せている物件の写真を取り込む（Nori 2026-12-25「許可は事前に取ってるから自由に使っていいよ」）。
+# 何も送らない・サイトは書きかえない。tools/photo_refs.json を変えたときと、手で動かしたときだけ動く。
+name: photos
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['tools/photo_refs.json']
+permissions:
+  contents: read
+concurrency:
+  group: photos
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow
+      - run: python3 tools/photos.py get out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: photos
+          path: out
+          retention-days: 7
