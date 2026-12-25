@@ -1,6 +1,6 @@
 # 週1回、いま一覧にある市町の公式ページを読み直し、売れた物件を消して新しい物件を足し、main に公開する（Nori 2026-12-25「進めて」）。
 # 物件が3割より多く減ったときと、途中で失敗したときは公開せず、Issue で知らせる。
-# 新しい写真は目で見るまでサイトに出さない。成果物 photos に置く。
+# 新しい写真は目で見るまでサイトに出さない。下書きのリリース photos-new に置く。
 name: towns-weekly
 on:
   schedule:
@@ -47,11 +47,13 @@ jobs:
         run: |
           pip install -q pillow
           python3 tools/photos.py get /tmp/photos
-      - uses: actions/upload-artifact@v4
-        with:
-          name: photos
-          path: /tmp/photos
-          retention-days: 30
+      - name: 写真を下書きのリリースに置く（公開されない。確認する人だけが取り出せる）
+        run: |
+          gh release delete photos-new --yes 2>/dev/null || true
+          n=$(ls /tmp/photos/*.webp 2>/dev/null | wc -l)
+          [ "$n" = 0 ] && exit 0
+          (cd /tmp/photos && zip -q /tmp/photos-new.zip *.webp log.json)
+          gh release create photos-new /tmp/photos-new.zip --draft --title "確認待ちの写真 ${n}枚" --notes "見終わるまでサイトに出さない"
       - name: 失敗を知らせる
         if: failure()
         run: |

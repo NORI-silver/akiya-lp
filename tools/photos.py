@@ -2,6 +2,7 @@
 1) python3 tools/photos.py refs pages.jsonl.gz … 物件ごとの写真のURLを tools/photo_refs.json に書き、使わなくなった写真を photos/ から消す
 2) python3 tools/photos.py get OUT … まだ見ていない写真だけを取り込み、小さくして OUT に置く（位置情報などは消える）。GitHub Actions で動かす
 3) OUT の写真を1枚ずつ見る。人・車のナンバー・表札・書類・個人の持ち物が分かるもの、間取り図や地図は、名前を tools/photo_no.json の no に足す。写真に「商談中」「交渉中」と書いてあるものは talk に足す（refs がその物件を一覧から外す）。残りを photos/ に置く
+   python3 tools/photos.py sheet DIR → DIR/sheets の画像を見る → python3 tools/photos.py keep DIR 外す番号 商談中の番号 → build.py
 ファイル名は写真のURLから作る。photos/ に無い写真はサイトに出ない（見ていない写真が出ることはない）"""
 import collections,gzip,hashlib,html,io,json,os,re,sys,threading,time,urllib.parse,urllib.request,urllib.robotparser
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
@@ -102,4 +103,23 @@ def get(out):
             time.sleep(.8)
     T=[threading.Thread(target=host,args=a) for a in by.items()];[t.start() for t in T];[t.join() for t in T]
     json.dump(log,open(out+'/log.json','w'),ensure_ascii=False,indent=0);print(len(os.listdir(out))-1,'枚',len(log),'件は取れない')
-if __name__=='__main__':{'refs':refs,'get':get}[sys.argv[1]](sys.argv[2])
+def sheet(d):
+    """DIR の写真を番号つきの一覧画像 DIR/sheets/NN.jpg にする。1枚に12枚ずつ"""
+    from PIL import Image,ImageDraw,ImageFont
+    L=sorted(f for f in os.listdir(d) if f.endswith('.webp'));os.makedirs(d+'/sheets',exist_ok=True);F=ImageFont.load_default(24);w,h=500,380
+    for s in range(0,len(L),12):
+        im=Image.new('RGB',(4*w,3*h),'white');q=ImageDraw.Draw(im)
+        for j,f in enumerate(L[s:s+12]):
+            a=Image.open(f'{d}/{f}');a.thumbnail((w-6,h-6));x,y=j%4*w,j//4*h;im.paste(a,(x,y));q.rectangle((x,y,x+50,y+28),fill='yellow');q.text((x+4,y),str(s+j),fill='black',font=F)
+        im.save(f'{d}/sheets/{s//12:02d}.jpg',quality=88)
+    print(len(L),'枚')
+def keep(d,no='',talk=''):
+    """見終わった DIR の写真を photos/ に置く。no・talk は sheet の番号（例 3,8）。1枚も見ていないときは使わない"""
+    import shutil
+    L=sorted(f for f in os.listdir(d) if f.endswith('.webp'));P=HERE+'/photo_no.json';x=json.load(open(P));N={'no':{int(i) for i in no.split(',') if i},'talk':{int(i) for i in talk.split(',') if i}}
+    for i,f in enumerate(L):
+        k=next((k for k in N if i in N[k]),None)
+        if k:x[k]=sorted({*x[k],f})
+        else:shutil.copy(f'{d}/{f}',f'{SHOW}/{f}')
+    json.dump(x,open(P,'w'),indent=0);print('載せる',len(L)-len(N['no'])-len(N['talk']),'外す',len(N['no']),'商談中',len(N['talk']))
+if __name__=='__main__':{'refs':refs,'get':get,'sheet':sheet,'keep':keep}[sys.argv[1]](*sys.argv[2:])
