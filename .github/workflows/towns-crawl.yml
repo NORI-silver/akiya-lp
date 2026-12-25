@@ -1,0 +1,24 @@
+# 市区町村の公式サイトの空き家バンクのページを読む（Nori 2026-12-25 決定カード「80市区町村で許可する」）。
+# 何も送らない・サイトは書きかえない。tools/crawl_scope.txt の数を変えたときと、手で動かしたときだけ動く。
+name: towns-crawl
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['tools/crawl_scope.txt']
+permissions:
+  contents: read
+concurrency:
+  group: towns-crawl
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/crawl_towns.py out "$(cat tools/crawl_scope.txt)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: towns
+          path: out
+          retention-days: 7
