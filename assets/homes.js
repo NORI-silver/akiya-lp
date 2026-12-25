@@ -70,8 +70,10 @@ function show(h){
   const cp=el('button','',T.copy);cp.type='button';cp.onclick=async()=>{try{await navigator.clipboard.writeText(m.value)}catch{m.select();document.execCommand('copy')}cp.textContent=T.copied;setTimeout(()=>cp.textContent=T.copy,2500)};
   const s=el('a','',f(T.src,{c:T.lang==='en'?c[1]:c[2]}));s.href=D.urls[h[URL]];s.rel='noopener';const n=el('p','n');n.append(s,sep+f(T.chk,{d:date}));if(h[PIC].length)n.append(el('br'),f(T.photo,{c:T.lang==='en'?c[1]:c[2]}));
   const of=el('p');of.append(ja(c[3]),el('br'),T.tel+' ',tel);
-  box.append(el('h3','',T.how),el('p','',T.how1),of,el('p','',T.msg),m,cp,n);
+  box.append(el('h3','',T.how),...inquire?[el('p','',T.iq.lead),inquire(h),el('p','',T.iq.or)]:[el('p','',T.how1)],of,el('p','',T.msg),m,cp,n);
   d.replaceChildren(box);if(!d.open)d.showModal();d.scrollTop=0}
+// 問い合わせフォーム（inquiry.js）。送信先が決まるまで、本番では null
+let inquire=null;
 const val=(h,i,d)=>h[i]==null?d:h[i],by=(g)=>(a,b)=>g(a)-g(b)||0,SORT={low:by(h=>val(h,PRICE,Infinity)),high:by(h=>-val(h,PRICE,-1)),new:by(h=>-val(h,YEAR,0)),big:by(h=>-val(h,FLOOR,0)),lot:by(h=>-val(h,LOT,0)),near:by(h=>h[X].st?.[1]==='w'?h[X].st[2]:h[X].st?999:1e4),added:by(h=>-(h[X].d?+new Date(h[X].d):0))};
 const chip=(x,n,on,fn,c)=>{const b=el('button','ch'+(c?' '+c:''),x);b.type='button';if(n!=null)b.append(el('small','',num(n)));b.setAttribute('aria-pressed',on);b.disabled=n===0&&!on;b.onclick=fn;return b};
 const flip=(s,k)=>s.has(k)?s.delete(k):s.add(k);
@@ -117,6 +119,7 @@ function compare(){
   for(const [k,g] of R){const v=L.map(g);if(k&&v.every(y=>y==null||y===''))continue;const tr=el('tr'),th=el('th','',k);th.scope='row';tr.append(th,...v.map(y=>el('td','',y==null||y===''?T.notGiven:y)));t.append(tr)}
   w.append(t);w.tabIndex=0;w.setAttribute('role','region');w.setAttribute('aria-labelledby','cpt');x.append(ac,w);d.replaceChildren(x);if(!d.open)d.showModal();z.focus()}
 try{const r=await fetch('/assets/homes.json');if(!r.ok)throw 0;D=await r.json()}catch{$('cnt').textContent=T.fail;return}
+inquire=window.akiyaInquiry?.({D,T,h:{NO,KIND,CITY,PRICE,YEAR,FLOOR,LOT,LAYOUT,X,PIC},ui:{el,ja,f,key,place,price,rows,m2,img}})??null;
 const towns={};D.cities.forEach((c,i)=>(towns[c[0]]??=[]).push(i));
 {const q=new URLSearchParams(location.search),n=k=>Math.max(0,+q.get(k)||0),list=k=>(q.get(k)||'').split('.').filter(Boolean);
 S.type=[0,1,2].includes(n('type'))?n('type'):0;list('pref').map(Number).forEach(p=>towns[p]&&S.pref.add(p));list('city').forEach(k=>{const c=D.cities.find(c=>c[5]===k);if(c){S.city.add(k);S.pref.add(c[0])}});
