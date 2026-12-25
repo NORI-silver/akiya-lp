@@ -6,7 +6,7 @@
 import hashlib,json,os,re,statistics,datetime
 HERE=os.path.dirname(os.path.abspath(__file__));J=lambda n:json.load(open(f'{HERE}/{n}.json',encoding='utf-8'))
 INQ,MAIL=J('inquiry'),J('office_mail')   # 問い合わせを受け取るURLと控えを消すまでの日数／窓口のメール（公式の資料で確かめたものだけ。2つ目は出典）
-LIVE=bool(INQ['endpoint'])   # 空のあいだは、本番にフォームを出さない
+LIVE=INQ['open']   # false のあいだは、本番にフォームを出さない
 assert not LIVE or INQ['endpoint'].startswith('https://') and INQ['keep_days']>0
 L,REC,OFFICE=J('listings'),J('homes'),J('offices');HOMES=L['homes'];CITY={m['code']:m for m in J('cities')}
 PREF='Hokkaido Aomori Iwate Miyagi Akita Yamagata Fukushima Ibaraki Tochigi Gunma Saitama Chiba Tokyo Kanagawa Niigata Toyama Ishikawa Fukui Yamanashi Nagano Gifu Shizuoka Aichi Mie Shiga Kyoto Osaka Hyogo Nara Wakayama Tottori Shimane Okayama Hiroshima Yamaguchi Tokushima Kagawa Ehime Kochi Fukuoka Saga Nagasaki Kumamoto Oita Miyazaki Kagoshima Okinawa'.split()

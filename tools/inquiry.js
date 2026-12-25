@@ -1,10 +1,10 @@
 // 物件の問い合わせ：入力 → 似た物件のおすすめ → 送信先の確認 → まとめて送信。homes.js のくわしい表示から開く。
 // 送った内容は運営者のスプレッドシートに入り、窓口へ自動でメールされる（tools/receiver.gs）。
-// tools/inquiry.json の endpoint が空のあいだは、本番では動かず（null を返す）、本番以外では何も送らない見本として動く。
+// tools/inquiry.json の open が false のあいだ、本番では /homes/?inquiry=test で開いたときだけ出る（公開前の確認用）。endpoint が空なら何も送らない見本になる。
 // 入力した内容は、この画面を開いている間だけ覚える。端末・URL・アクセス解析には残さない
 window.akiyaInquiry=({D,T,h:I,ui})=>{
 const C=T.iqc,Q=T.iq,LIVE=!!C.endpoint;
-if(!LIVE&&location.hostname==='akiya.shiokonbu.com')return null;
+if(!C.open&&location.hostname==='akiya.shiokonbu.com'&&new URLSearchParams(location.search).get('inquiry')!=='test')return null;
 const {el,ja,f,key,place,price,rows,m2,img}=ui,en=T.lang==='en',MAX=6,PER_TOWN=2;
 const V={name:'',email:'',phone:'',country:'',note:'',ask:new Set(['open'])};
 const city=h=>D.cities[h[I.CITY]],office=h=>city(h)[3];

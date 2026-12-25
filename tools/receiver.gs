@@ -33,7 +33,6 @@ function setup() {
   }
   if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'clean'))
     ScriptApp.newTrigger('clean').timeBased().everyDays(1).atHour(4).create();
-  UrlFetchApp.fetch(SITE + '/assets/offices.json');
   MailApp.sendEmail(owner(), 'Akiya Guide Japan：受け取りの準備ができました', '問い合わせの控え：' + book_().getUrl());
 }
 function startRelay() { props().setProperty('LIVE', 'yes'); }
