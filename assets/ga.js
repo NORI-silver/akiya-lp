@@ -9,6 +9,7 @@
     region:["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"]});
   gtag("js", new Date());
   gtag("config", ID);
+  gtag("config", "G-5DF31SDJVJ"); // akiya.shiokonbu.com だけのプロパティ（2026-12-25 追加。総合と両方に送る）
   var s = document.createElement("script"); s.async = true;
   s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID;
   document.head.appendChild(s);
