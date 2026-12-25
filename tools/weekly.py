@@ -5,3 +5,7 @@ old,new=J(sys.argv[1]),J(HERE+'/listings.json');K=lambda L:{(h['c'],h['no'],h['k
 gone=sorted({c for c,_,_ in a}-{c for c,_,_ in b})
 print(f'募集中 {len(new)}件（増えた {len(b-a)}件、消えた {len(a-b)}件）'+(f'。物件が読めなかった市町: {"、".join(C[c] for c in gone)}' if gone else ''))
 if len(new)<len(old)*.7:sys.exit('物件が3割より多く減った。読み取りの失敗かもしれないので、公開しない')
+# 初めて見つけた日を書き足す（「新着」の印に使う）。消えた物件も残し、読めなかった市町が戻ったときに新着にしない
+P=HERE+'/seen.json';S=json.load(open(P,encoding='utf-8'));D=json.load(open(HERE+'/listings.json',encoding='utf-8'))['checked']
+for c,no,k in sorted(b):S['homes'].setdefault('-'.join((c,no,k[0])),D)
+json.dump(S,open(P,'w',encoding='utf-8'),ensure_ascii=False,indent=0)
