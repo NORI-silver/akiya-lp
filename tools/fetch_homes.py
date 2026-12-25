@@ -13,7 +13,7 @@ PARK={'空き有':1,'空有':1,'近隣':2,'無':0}
 DRAIN={'下水':'Sewer','浄化槽':'Septic tank','汲み取り式':'Pit toilet','汲取':'Pit toilet'}
 def get(u):
     for i in range(3):
-        try:return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'akiya-guide-fetch/1.0'}),timeout=90).read()
+        try:return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'open-data-fetch/1.0'}),timeout=90).read()
         except OSError:
             if i==2:raise
             time.sleep(5*(i+1))
@@ -27,20 +27,28 @@ def num(s,cast=float):
 def city(ix,p,c):
     for k in (c,re.sub(r'^.+?郡','',c),re.sub(r'^(.+?市).+区$',r'\1',c),re.sub(r'^.+島(?=.+[町村]$)','',c)):
         if (p,k) in ix:return ix[p,k]
+def same(r):
+    """登録と成約のファイルは物件番号が別々なので、種別・場所・面積・建築年月日がすべて同じなら同じ物件とみる"""
+    a,b=num(r['OCCUPATION_AREA']),num(r['SIZE_OF_LOT'])
+    return (r['PROPERTY_CATEGORY'],r['PREFECTURE'],r['CITY'],a,b,r['DATE_OF_CONSTRUCTION']) if a or b else None
+def table(ds,name):
+    x=[r for r in ds['resources'] if name in r['url'] and r['format'].upper()=='CSV']
+    if len(x)!=1:sys.exit(name+' のファイルが見つかりません')
+    return list(csv.DictReader(io.StringIO(get(x[0]['url']).decode('utf-8-sig'))))
 def main():
     names=[x['name'] for x in api('package_search',fq='organization:sosei-joho',rows=500)['results'] if re.fullmatch(r'links-akiyabank-\d{4}',x['name'])]
     if not names:sys.exit('データセットが見つかりません')
     ds=api('package_show',id=max(names))
     if ds['license_id']!='public-data-license-v1.0':sys.exit(f"利用条件が変わっています（{ds['license_id']}）。人が確かめるまで取り込まない")
-    res=[r for r in ds['resources'] if 'tourokubukken' in r['url'] and r['format'].upper()=='CSV']
     asof=re.search(r'(\d{4})年(\d{1,2})月(\d{1,2})日時点',ds['notes'])
-    if len(res)!=1 or not asof:sys.exit('ファイルか時点の書き方が変わっています')
-    rows=list(csv.DictReader(io.StringIO(get(res[0]['url']).decode('utf-8-sig'))))
+    if not asof:sys.exit('時点の書き方が変わっています')
+    rows=table(ds,'tourokubukken');sold={same(r) for r in table(ds,'seiyakubukken')}-{None};gone=0
     ix={(m['pref'],m['name']):m for m in json.load(open(HERE+'/cities.json',encoding='utf-8'))}
     homes=[];miss=set();y1=int(asof[1])
     for r in rows:
         k=KIND.get(r['PROPERTY_CATEGORY'])
         if not k:continue
+        if same(r) in sold or '商談中' in r['STRONG_POINTS']:gone+=1;continue   # 成約の記録がある、または商談中
         m=city(ix,r['PREFECTURE'],r['CITY'])
         if not m:miss.add(r['PREFECTURE']+r['CITY']);continue
         y=num(r['DATE_OF_CONSTRUCTION'][:4],int);lay=r['LAYOUT']
@@ -51,6 +59,7 @@ def main():
            's':r['NEAREST_STATION'] or None,'m':MAT.get(r['CONSTRUCTION']) if k!='land' else None,
            'pk':PARK.get(r['PARKING']),'d':DRAIN.get(r['DRAINAGE']),'n':1 if r['FARMLAND']=='有り' else None}
         homes.append({a:b for a,b in h.items() if b is not None})
+    print('成約・商談中で外した:',gone)
     if miss:print('市区町村が見つからず外した:',miss)
     if len(homes)<1000 or len(miss)>20:sys.exit(f'件数がおかしい（{len(homes)}件、不明{len(miss)}）。書きかえません')
     homes.sort(key=lambda h:h['id'])
