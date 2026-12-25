@@ -74,7 +74,7 @@ for z in(text_hans,text_hant):
 site(OUT,'akiya.shiokonbu.com',AKIYA_HEAD,AKIYA_CSS+LANG_CSS+homes.CSS,sets)
 
 shutil.copy(HERE+'/bricolage.woff2',OUT+'/assets/bricolage.woff2')
-open(OUT+'/assets/homes.json','w').write(homes.data());shutil.copy(HERE+'/homes.js',OUT+'/assets/homes.js')
+open(OUT+'/assets/homes.json','w').write(homes.data());[shutil.copy(f'{HERE}/{n}',f'{OUT}/assets/{n}') for n in('homes.js','inquiry.js')]
 
 # Copy the key visual and matching browser/home-screen icons into every build.
 for w in (800,1400):
