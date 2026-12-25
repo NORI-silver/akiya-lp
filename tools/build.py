@@ -29,7 +29,7 @@ def site(out,host,head,css,sets):
         lg='<div class="lg">'+''.join(f'<span lang="{l}" aria-current="true">{n}</span>' if l==lang else f'<a href="{b}{p}" lang="{l}" hreflang="{l}">{n}</a>' for l,b,n in LANGS)+'</div>'
         os.makedirs(out+base+p,exist_ok=True)
         open(out+base+p+'index.html','w').write(f'''<!doctype html>
-<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>{e(t)}</title><meta name="description" content="{e(d)}"><link rel="canonical" href="{u}">{alt(p)}
 <meta property="og:title" content="{e(t)}"><meta property="og:description" content="{e(d)}"><meta property="og:url" content="{u}"><meta property="og:site_name" content="{e(name)}"><meta property="og:type" content="{'website' if p=='/' else 'article'}">
 <meta name="google-site-verification" content="MmM3OGz9LIPxBOmE4jR8GdP4vACP_FrchZwBLT3W0sM">
