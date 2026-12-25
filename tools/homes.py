@@ -7,7 +7,9 @@ PREF='Hokkaido Aomori Iwate Miyagi Akita Yamagata Fukushima Ibaraki Tochigi Gunm
 day=lambda s:(lambda d:f'{d:%B} {d.day}, {d.year}')(datetime.date.fromisoformat(s))
 ASOF,PUB,SRC=day(D['as_of']),day(D['published']),D['source']
 N={k:sum(h['k']==k for h in HOMES) for k in('buy','rent','land')};NC=len({h['c'] for h in HOMES})
+EN={'南アルプス市':'Minami-Alps','ニセコ町':'Niseko-cho'}   # かな読みのローマ字が英語の表記とちがう市
 def city_en(m):
+    if m['name'] in EN:return EN[m['name']]
     s=re.sub(r'-\d+$','',m['slug']);s=re.sub(r'-shi$','',s)
     return s[0].upper()+s[1:]
 def data():
