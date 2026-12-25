@@ -11,7 +11,7 @@ EN_DATE=lambda d:f'{d:%B} {d.day}, {d.year}'
 day=lambda s,f=EN_DATE:f(datetime.date.fromisoformat(s))
 CHECKED=day(L['checked'])
 N={k:sum(h['k']==k for h in HOMES) for k in('buy','rent','land')};NC=len({h['c'] for h in HOMES})
-EN={'南アルプス市':'Minami-Alps','ニセコ町':'Niseko-cho'}   # かな読みのローマ字が英語の表記とちがう
+EN={'南アルプス市':'Minami-Alps','ニセコ町':'Niseko-cho','山武市':'Sammu'}   # かな読みのローマ字が英語の表記とちがう
 def city_en(m):
     if m['name'] in EN:return EN[m['name']]
     s=re.sub(r'-\d+$','',m['slug']);s=re.sub(r'-shi$','',s)
@@ -61,7 +61,7 @@ def area(t):
         if h['k']=='buy':i=int(h['c'][:2])-1;c[i]=c.get(i,0)+1
     rg=''.join(f'<div class="rg"><b>{x}</b>'+''.join(f'<a class="ch" href="{t.BASE}/homes/?pref={i}">{names[i]}<small>{c[i]}</small></a>' for i in ps)+'</div>' for x,a,b in t.J['regs'] if (ps:=[i for i in range(a,b+1) if i in c]))
     return f'<h2>{t.P["home"]}</h2><p>{fill(t,t.P["home2"])}</p><div class="regs full at">{rg}</div><a class="go" href="{t.BASE}/homes/">{t.P["homeAll"]}</a>'
-SHIFT={'15':(-34,-14),'16':(-34,-16),'18':(-24,-14),'20':(26,12),'24':(26,16),'28':(-34,-28),'33':(-52,4),'36':(26,22),'40':(-34,-22),'42':(-14,30),'43':(66,34),'44':(40,-2),'46':(24,20)}   # 県名が重ならないようにずらす幅
+SHIFT={'8':(52,-2),'9':(32,-20),'10':(-4,-3),'11':(2,-6),'12':(50,8),'13':(2,3),'14':(20,28),'20':(-20,34),'15':(-34,-14),'16':(-34,-16),'18':(-24,-14),'24':(26,16),'28':(-34,-28),'33':(-52,4),'36':(26,22),'40':(-34,-22),'42':(-14,30),'43':(66,34),'44':(40,-2),'46':(24,20)}   # 県名が重ならないようにずらす幅
 def japan(t,names):
     """県をえらぶ地図。飾りの扱いにして、読み上げとキーボードでは横の県のボタンを使う"""
     has={int(h['c'][:2]) for h in HOMES};M=J('japan')

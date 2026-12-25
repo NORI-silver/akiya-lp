@@ -111,7 +111,7 @@ def more(t,land):
         if re.search('汲み?取|くみ取',s):r['tl']='p'
         elif '水洗' in s:r['tl']='f'
     if '浄化槽' in t:r['sw']='t'
-    elif g(r'公共下水|下水道[\s|:]*(?:接続済|有|あり)|公営上下水道'):r['sw']='p'
+    elif g(r'公共下水|下水道[\s|:]*(?:接続済|有|あり)|下水道?\|\s*下水道(?!な)|公営上下水道'):r['sw']='p'
     elif r.get('tl')=='p' or g(r'・汲み?取'):r['sw']='n'
     wl,pb=g(r'井戸水|水道[^\n]{0,8}[\s|:]*井戸'),g(r'公営水道|公営上|上水道(?:[ ,、・\n/]|有)|水道[\s|:]*上水道')
     if wl or pb:r['wt']='b' if wl and pb else 'l' if wl else 'p'

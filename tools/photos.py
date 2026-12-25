@@ -1,4 +1,4 @@
-"""物件の写真。31市町の掲載の許可は Nori が取った（2026-12-25 Nori「許可は事前に取ってるから自由に使っていいよ」）。
+"""物件の写真。一覧にある市町の掲載の許可は Nori が取った（2026-12-25 Nori「許可は事前に取ってるから自由に使っていいよ」）。
 1) python3 tools/photos.py refs pages.jsonl.gz … 物件ごとの写真のURLを tools/photo_refs.json に書き、使わなくなった写真を photos/ から消す
 2) python3 tools/photos.py get OUT … まだ見ていない写真だけを取り込み、小さくして OUT に置く（位置情報などは消える）。GitHub Actions で動かす
 3) OUT の写真を1枚ずつ見る。人・車のナンバー・表札・書類・個人の持ち物が分かるもの、間取り図や地図は、名前を tools/photo_no.json の no に足す。写真に「商談中」「交渉中」と書いてあるものは talk に足す（refs がその物件を一覧から外す）。残りを photos/ に置く
