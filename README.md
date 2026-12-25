@@ -8,7 +8,7 @@ https://akiya.shiokonbu.com の公開用ファイル。
 - 売れた物件・交渉中の物件は載せない（2026-12-25 Nori「売れた物件はのぞいてください」）。番地・連絡先・紹介文・写真は写さない。
 - 物件の更新：`tools/crawl_towns.py`（公式ページを読む）→ `tools/towns.py`（募集中の物件だけを取り出して `tools/listings.json` を書く）→ `tools/build.py`。`tools/crawl_scope.txt` を変えて push すると読み取りが動くので、Nori の了承なしに変えない。
 - 物件のくわしい情報は、このサイトの中で開く（`/homes/?home=…`）。外部へのリンクは、出典と公的な手続きの案内だけにする（2026-12-25 Nori「外部サイトに飛ばすのは極力なし」）。値は `tools/towns.py` の `more()` が決まった種類だけ取り出し、各言語の言葉に置きかえる。
-- 写真は、市区町村から掲載の許可をもらったものだけ載せる（2026-12-25 に確かめた市町は、どこも無断転載を認めていない）。
+- 写真は、市区町村から掲載の許可をもらったものだけ載せる（2026-12-25 に確かめた範囲で、許可なしに使えると書いた市町はない）。
 - 言語：英語（`/`）、簡体字（`/zh-hans/`）、繁体字（`/zh-hant/`）。英語の本文を直したら `tools/text_hans.py` も直し、`python3 tools/to_hant.py` で繁体字を作り直す。物件ページの言葉は `tools/text_en.py`。
 - 市区町村の窓口と電話は `tools/offices.json`。
 - 県ごとの価格の目安は国の公開データ（`tools/fetch_homes.py` → `tools/homes.json`）。いまの空き状況は分からないので、物件として見せない。`.github/workflows/homes-update.yml` が週1回、新しい公開データを見て、出ていたらブランチと Issue を作る（自動では公開しない）。
