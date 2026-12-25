@@ -1,5 +1,5 @@
 """市区町村の公式サイトから、空き家バンクの物件のページをさがして読む（GitHub Actions で動かす）。
-使い方: python3 tools/crawl_towns.py 出力フォルダ 上位の数（国のデータで物件が多い順）｜listed（いま一覧にある市町だけ）
+使い方: python3 tools/crawl_towns.py 出力フォルダ 上位の数（国のデータで物件が多い順）｜listed（いま一覧にある市町だけ）｜08,09（都道府県の番号。その県の全部の市区町村）
 - 公式サイトと同じドメインだけを読む。LIFULL HOME'S・アットホームなど民間のサイトは読まない
 - robots.txt を守り、1つのサイトには1.2秒以上あけて、最大45ページまで
 - 物件のことが書いてあるページのHTMLだけを pages.jsonl.gz に置く（公開しない。価格や広さだけを取り出すため）"""
@@ -52,7 +52,7 @@ def town(m):
         if not h or not ok(real):continue
         log['pages']+=1;t=text(h);title=text((re.search(r'(?is)<title[^>]*>(.*?)</title>',h) or [0,''])[1])
         near=bool(re.search(r'空き?家',title+anchor) or re.search(r'akiya',u,re.I));log['seen'].append([real,title[:80],anchor[:40]])
-        if near and '円' in t and re.search(r'物件|売買|賃貸|間取',t):
+        if near and ('円' in t and re.search(r'物件|売買|賃貸|間取',t) or len(re.findall(r'(?i)\.pdf["\'?]',h))>2):   # 物件をPDFで出しているところも残す
             out.append({'code':m['code'],'url':real,'anchor':anchor,'title':title,'html':re.sub(r'(?is)<(script|style|svg|noscript)\b.*?</\1>|<!--.*?-->','',h)[:600000]});log['kept']+=1
         if d>=5:continue
         for a in re.finditer(r'(?is)<a\b[^>]*?href\s*=\s*["\']?([^"\'\s>]+)[^>]*>(.*?)</a>',h):
@@ -66,6 +66,7 @@ def main():
     out=sys.argv[1];os.makedirs(out,exist_ok=True);C=json.load(open(HERE+'/cities.json',encoding='utf-8'))
     n=collections.Counter(h['c'] for h in json.load(open(HERE+'/homes.json',encoding='utf-8'))['homes'])
     if sys.argv[2]=='listed':on=set(json.load(open(HERE+'/offices.json',encoding='utf-8')));C=[m for m in C if m['code'] in on]
+    elif re.fullmatch(r'\d\d(,\d\d)*',sys.argv[2]):C=[m for m in C if m['code'][:2] in sys.argv[2].split(',')]   # 1けたの県も 08 と書く
     else:C=sorted(C,key=lambda m:-n[m['code']])[:int(sys.argv[2])]
     logs=[]
     with cf.ThreadPoolExecutor(40) as ex,gzip.open(out+'/pages.jsonl.gz','wt',encoding='utf-8') as f:

@@ -1,5 +1,8 @@
-# 市区町村の公式サイトの空き家バンクのページを読む（Nori 2026-12-25 決定カード「80市区町村で許可する」）。
-# 何も送らない・サイトは書きかえない。tools/crawl_scope.txt の数を変えたときと、手で動かしたときだけ動く。
+# 市区町村の公式サイトの空き家バンクのページを読む。
+# - 80市区町村（Nori 2026-12-25 決定カード「80市区町村で許可する」）
+# - 関東1都6県（Nori 2026-12-25「関東の物件も追加して」）
+# 何も送らない・サイトは書きかえない。tools/crawl_scope.txt を変えたときと、手で動かしたときだけ動く。
+# crawl_scope.txt は1行が1組（数か、都道府県の番号）。組ごとに同時に読む。結果は公開されない下書きのリリースに置く。
 name: towns-crawl
 on:
   workflow_dispatch:
@@ -7,18 +10,48 @@ on:
     branches: ['claude/**']
     paths: ['tools/crawl_scope.txt']
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: towns-crawl
 jobs:
-  crawl:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    outputs:
+      scope: ${{ steps.s.outputs.scope }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/crawl_towns.py out "$(cat tools/crawl_scope.txt)"
+      - id: s
+        run: echo "scope=$(jq -Rnc '[inputs|select(length>0)]' tools/crawl_scope.txt)" >> "$GITHUB_OUTPUT"
+  crawl:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: ${{ fromJSON(needs.plan.outputs.scope) }}
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          SCOPE: ${{ matrix.scope }}
+        run: python3 tools/crawl_towns.py out "$SCOPE"
       - uses: actions/upload-artifact@v4
         with:
-          name: towns
+          name: towns-${{ strategy.job-index }}
           path: out
           retention-days: 7
+  keep:
+    needs: crawl
+    if: always() && needs.crawl.result != 'skipped'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: t
+      - run: |
+          tar czf towns-pages.tgz t
+          gh release delete towns-pages --yes 2>/dev/null || true
+          gh release create towns-pages towns-pages.tgz --draft --title "読んだページ（確認用）" --notes "公開しない。使い終わったら消す"
