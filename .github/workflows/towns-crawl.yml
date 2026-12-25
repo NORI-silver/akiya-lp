@@ -2,7 +2,7 @@
 # - 80市区町村（Nori 2026-12-25 決定カード「80市区町村で許可する」）
 # - 関東1都6県（Nori 2026-12-25「関東の物件も追加して」）
 # 何も送らない・サイトは書きかえない。tools/crawl_scope.txt を変えたときと、手で動かしたときだけ動く。
-# crawl_scope.txt は1行が1組（数か、都道府県の番号）。組ごとに同時に読む。結果は公開されない下書きのリリースに置く。
+# crawl_scope.txt は1行が1組（数、listed、bank、都道府県の番号、6けたの市区町村の番号。photos は、まだ見ていない写真だけを取る）。組ごとに同時に読む。結果は公開されない下書きのリリースに置く。
 name: towns-crawl
 on:
   workflow_dispatch:
@@ -34,7 +34,9 @@ jobs:
       - uses: actions/checkout@v4
       - env:
           SCOPE: ${{ matrix.scope }}
-        run: python3 tools/crawl_towns.py out "$SCOPE"
+        run: |
+          if [ "$SCOPE" = photos ]; then pip install -q pillow; python3 tools/photos.py get out
+          else python3 tools/crawl_towns.py out "$SCOPE"; fi
       - uses: actions/upload-artifact@v4
         with:
           name: towns-${{ strategy.job-index }}

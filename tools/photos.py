@@ -59,7 +59,7 @@ def refs(src):
             elif p['code']=='332160':e=ms[j+1] if j+1<len(ms) else ms[j]+ink(b);x=[i for i in I if ms[j]<=i[0]<e]
             else:e=ms[j+1] if j+1<len(ms) else ms[j]+ink(b);x=[i for i in I if ms[j]<i[0]<=e]   # 次の見出しの直前の写真は、こちらの物件のもの
             for n,u,alt in x:got[key(p['code'],no),sec].append((1,u,alt))
-    use=collections.Counter(u for k,v in got.items() for u in {u for _,u,_ in v});nos=collections.Counter(key(h['c'],h['no']) for h in H);out={}
+    use=collections.Counter(u for _,u in {(k[0],u) for k,v in got.items() for _,u,_ in v});nos=collections.Counter(key(h['c'],h['no']) for h in H);out={}
     for h in H:
         k=key(h['c'],h['no']);v=got.get((k,None),[])
         if not v:
