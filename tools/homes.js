@@ -67,8 +67,8 @@ function show(h){
   const tel=el('span');tel.append(a,` (${T.from} +81-${c[4].slice(1)})`);
   const m=el('textarea');m.lang='ja';m.setAttribute('aria-label',T.msg);
   m.value=`${c[3]} 御中\n\nはじめまして。空き家バンクの${land?'土地':'物件'}について問い合わせます。\n\n物件番号：${h[NO]}${x.a?`（${x.a}）`:''}\n\n1. この物件は、いまも募集中ですか。\n2. 見学できますか。申し込みの方法を教えてください。\n3. 海外に住む外国人でも${h[KIND]===1?'借りられますか':h[RENT]?'購入や賃借ができますか':'購入できますか'}。条件があれば教えてください。${ask.length?`\n4. 次のことを教えてください：${ask.join('、')}`:''}\n\nどうぞよろしくお願いいたします。\n\n氏名：\nメール：`;
-  const cp=el('button','',T.copy);cp.type='button';cp.onclick=async()=>{try{await navigator.clipboard.writeText(m.value)}catch{m.select();document.execCommand('copy')}cp.textContent=T.copied;setTimeout(()=>cp.textContent=T.copy,2500)};
-  const s=el('a','',f(T.src,{c:T.lang==='en'?c[1]:c[2]}));s.href=D.urls[h[URL]];s.rel='noopener';const n=el('p','n');n.append(s,sep+f(T.chk,{d:date}));if(h[PIC].length)n.append(el('br'),f(T.photo,{c:T.lang==='en'?c[1]:c[2]}));
+  const cp=el('button','',T.copy);cp.type='button';cp.dataset.ev='inquiry_copy';cp.onclick=async()=>{try{await navigator.clipboard.writeText(m.value)}catch{m.select();document.execCommand('copy')}cp.textContent=T.copied;setTimeout(()=>cp.textContent=T.copy,2500)};
+  const s=el('a','',f(T.src,{c:T.lang==='en'?c[1]:c[2]}));s.href=D.urls[h[URL]];s.rel='noopener';s.dataset.ev='official_site';const n=el('p','n');n.append(s,sep+f(T.chk,{d:date}));if(h[PIC].length)n.append(el('br'),f(T.photo,{c:T.lang==='en'?c[1]:c[2]}));
   const of=el('p');of.append(ja(c[3]),el('br'),T.tel+' ',tel);
   box.append(el('h3','',T.how),el('p','',T.how1),of,el('p','',T.msg),m,cp,n);
   d.replaceChildren(box);if(!d.open)d.showModal();d.scrollTop=0}
