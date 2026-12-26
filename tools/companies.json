@@ -1,0 +1,444 @@
+[
+ {
+  "kind": "agent",
+  "name": "Adestar Inc. (Pocket Estate / Akiyanow)",
+  "name_ja": "Adestar Inc.",
+  "contact": "https://www.akiyanow.com/",
+  "email": "",
+  "src": "https://www.akiyanow.com/about",
+  "checked": "2026-12-26",
+  "place": {
+   "en": "Naka Ward, Yokohama, Kanagawa",
+   "hans": "神奈川县横滨市中区",
+   "hant": "神奈川縣橫濱市中區"
+  },
+  "license": {
+   "en": "Real estate license: Kanagawa Governor (1) No. 32806",
+   "hans": "宅地建物取引业执照：神奈川县知事（1）第32806号",
+   "hant": "宅地建物取引業執照：神奈川縣知事（1）第32806號"
+  },
+  "lang": {
+   "en": "English",
+   "hans": "英语",
+   "hant": "英文"
+  },
+  "area": {
+   "en": "Akiya examples shown for Kyoto, Osaka and Nagano",
+   "hans": "网站上举例的空置房在京都、大阪、长野",
+   "hant": "網站上舉例的空屋在京都、大阪、長野"
+  },
+  "help": {
+   "en": "Finding an akiya and buying it from abroad without visiting Japan, in English. Introductions to specialists and management after purchase.",
+   "hans": "用英语远程查找空置房并完成购买，不必来日本。购买后可介绍专家并协助管理。",
+   "hant": "用英文遠端查詢空屋並完成購買，不必來日本。購買後可介紹專家並協助管理。"
+  }
+ },
+ {
+  "kind": "agent",
+  "name": "All About Furano Co., Ltd. (Realty Japan)",
+  "name_ja": "All About Furano Co., Ltd.",
+  "contact": "https://realtyjapan.com/submit-requirements/",
+  "email": "",
+  "src": "https://realtyjapan.com/about/",
+  "checked": "2026-12-26",
+  "place": {
+   "en": "Furano, Hokkaido",
+   "hans": "北海道富良野市",
+   "hant": "北海道富良野市"
+  },
+  "license": {
+   "en": "Real estate license: Hokkaido Governor, Kamikawa (2) No. 1230",
+   "hans": "宅地建物取引业执照：北海道知事上川（2）第1230号",
+   "hant": "宅地建物取引業執照：北海道知事上川（2）第1230號"
+  },
+  "lang": {
+   "en": "English and Japanese. Mandarin, Korean and French on request",
+   "hans": "英语、日语。需要时可对应中文（普通话）、韩语、法语",
+   "hant": "英文、日文。需要時可對應中文（普通話）、韓語、法語"
+  },
+  "area": {
+   "en": "Furano and Hokkaido; elsewhere in Japan through partners",
+   "hans": "以富良野和北海道为中心，日本其他地区通过合作方对应",
+   "hant": "以富良野和北海道為中心，日本其他地區透過合作方對應"
+  },
+  "help": {
+   "en": "Buying help for foreign buyers, explained step by step. After purchase: management while you live abroad, holiday rental operation and renovation.",
+   "hans": "为外国买家说明购买的每个步骤并提供中介。购买后可代管房屋、运营度假出租和翻新。",
+   "hant": "為外國買家說明購買的每個步驟並提供仲介。購買後可代管房屋、經營度假出租和翻新。"
+  }
+ },
+ {
+  "kind": "agent",
+  "name": "Avenue Far East Co., Ltd.",
+  "name_ja": "株式会社アベニュー・ファーイースト",
+  "contact": "https://avenuefareast.com/contact#form",
+  "email": "",
+  "src": "https://avenuefareast.com/",
+  "checked": "2026-12-26",
+  "place": {
+   "en": "Chiyoda Ward, Tokyo",
+   "hans": "东京都千代田区",
+   "hant": "東京都千代田區"
+  },
+  "license": {
+   "en": "Real estate license: Tokyo Governor (2) No. 104258",
+   "hans": "宅地建物取引业执照：东京都知事（2）第104258号",
+   "hant": "宅地建物取引業執照：東京都知事（2）第104258號"
+  },
+  "lang": {
+   "en": "English and Japanese",
+   "hans": "英语、日语",
+   "hant": "英文、日文"
+  },
+  "area": {
+   "en": "Tokyo area",
+   "hans": "东京圈",
+   "hant": "東京圈"
+  },
+  "help": {
+   "en": "Buying land, houses and apartments in Tokyo, for people living in Japan and abroad. Also sales, rentals, inherited property and management.",
+   "hans": "为居住在日本和海外的人提供东京土地、独栋房屋和公寓的购买咨询，也做出售、出租、继承房产和管理。",
+   "hant": "為居住在日本和海外的人提供東京土地、獨棟房屋和公寓的購買諮詢，也做出售、出租、繼承房產和管理。"
+  }
+ },
+ {
+  "kind": "agent",
+  "name": "A-Realty Co., Ltd",
+  "name_ja": "A-Realty Co., Ltd",
+  "contact": "https://arealty.jp/about",
+  "email": "",
+  "src": "https://arealty.jp/about",
+  "checked": "2026-12-26",
+  "place": {
+   "en": "Shinjuku Ward, Tokyo (also Osaka)",
+   "hans": "东京都新宿区（大阪也有据点）",
+   "hant": "東京都新宿區（大阪也有據點）"
+  },
+  "license": {
+   "en": "Real estate license: Minister of Land, Infrastructure, Transport and Tourism (1) No. 11241",
+   "hans": "宅地建物取引业执照：国土交通大臣（1）第11241号",
+   "hant": "宅地建物取引業執照：國土交通大臣（1）第11241號"
+  },
+  "lang": {
+   "en": "English, Japanese, Vietnamese, Chinese, Russian, Indonesian and Burmese",
+   "hans": "英语、日语、越南语、中文、俄语、印度尼西亚语、缅甸语",
+   "hant": "英文、日文、越南語、中文、俄語、印度尼西亞語、緬甸語"
+  },
+  "area": {
+   "en": "Tokyo, Osaka, Kyoto and elsewhere in Japan",
+   "hans": "东京、大阪、京都等日本各地",
+   "hant": "東京、大阪、京都等日本各地"
+  },
+  "help": {
+   "en": "Renting, buying and moving support for foreign residents and buyers, from search and paperwork to utilities, including starting from abroad.",
+   "hans": "为外国居民和买家提供出租、购买和搬迁支持，从找房、文件手续到水电开通，也可以从海外开始。",
+   "hant": "為外國居民和買家提供出租、購買和搬遷支援，從找房、檔案手續到水電開通，也可以從海外開始。"
+  }
+ },
+ {
+  "kind": "agent",
+  "name": "Hokkaido Property Co., Ltd",
+  "name_ja": "Hokkaido Property Co., Ltd",
+  "contact": "https://hokkaidoproperty.co.jp/faq",
+  "email": "info@hokkaidoproperty.co.jp",
+  "src": "https://hokkaidoproperty.co.jp/faq",
+  "checked": "2026-12-26",
+  "place": {
+   "en": "Shiroishi Ward, Sapporo, Hokkaido",
+   "hans": "北海道札幌市白石区",
+   "hant": "北海道札幌市白石區"
+  },
+  "license": {
+   "en": "Real estate license: Hokkaido Governor, Ishikari (1) No. 9343",
+   "hans": "宅地建物取引业执照：北海道知事石狩（1）第9343号",
+   "hant": "宅地建物取引業執照：北海道知事石狩（1）第9343號"
+  },
+  "lang": {
+   "en": "English",
+   "hans": "英语",
+   "hant": "英文"
+  },
+  "area": {
+   "en": "All of Hokkaido",
+   "hans": "北海道全境",
+   "hant": "北海道全境"
+  },
+  "help": {
+   "en": "Buying, managing and selling for overseas buyers and investors, in English. Remote contracts and the non-resident report after purchase.",
+   "hans": "用英语为海外买家和投资者提供购买、管理和出售服务，包括远程签约和购买后的非居住者报告。",
+   "hant": "用英文為海外買家和投資者提供購買、管理和出售服務，包括遠端簽約和購買後的非居住者報告。"
+  }
+ },
+ {
+  "kind": "agent",
+  "name": "Imai Properties Co., Ltd.",
+  "name_ja": "イマイプロパティーズ株式会社",
+  "contact": "https://www.imai-properties.co.jp/contact/",
+  "email": "info@imai-properties.co.jp",
+  "src": "https://www.imai-properties.co.jp/company/",
+  "checked": "2026-12-26",
+  "place": {
+   "en": "Ukyo Ward, Kyoto",
+   "hans": "京都府京都市右京区",
+   "hant": "京都府京都市右京區"
+  },
+  "license": {
+   "en": "Real estate license: Kyoto Governor (1) No. 14941",
+   "hans": "宅地建物取引业执照：京都府知事（1）第014941号",
+   "hant": "宅地建物取引業執照：京都府知事（1）第014941號"
+  },
+  "lang": {
+   "en": "English and Japanese",
+   "hans": "英语、日语",
+   "hant": "英文、日文"
+  },
+  "area": {
+   "en": "Kyoto city and prefecture; the Kansai area for overseas clients",
+   "hans": "京都市内和京都府内；海外客户可对应关西全域",
+   "hant": "京都市內和京都府內；海外客戶可對應關西全域"
+  },
+  "help": {
+   "en": "Akiya and inherited property in Kyoto: search, viewing, negotiation and purchase for overseas and foreign buyers. Management and relocation.",
+   "hans": "京都的空置房和继承房产：为海外和外国买家找房、看房、谈判和购买，也做管理和搬迁支持。",
+   "hant": "京都的空屋和繼承房產：為海外和外國買家找房、看房、談判和購買，也做管理和搬遷支援。"
+  }
+ },
+ {
+  "kind": "agent",
+  "name": "Japan Real Estate LLC",
+  "name_ja": "Japan Real Estate合同会社",
+  "contact": "https://japan-real-estate.com/about",
+  "email": "info@japan-real-estate.com",
+  "src": "https://japan-real-estate.com/services",
+  "checked": "2026-12-26",
+  "place": {
+   "en": "Akishima, Tokyo",
+   "hans": "东京都昭島市",
+   "hant": "東京都昭島市"
+  },
+  "license": {
+   "en": "Real estate license: Governor of Tokyo (1) No. 113344",
+   "hans": "宅地建物取引业执照：东京都知事（1）第113344号",
+   "hant": "宅地建物取引業執照：東京都知事（1）第113344號"
+  },
+  "lang": {
+   "en": "Japanese, English, Chinese (simplified and traditional), Korean, Vietnamese, Spanish, Portuguese, French, Indonesian and Thai",
+   "hans": "日语、英语、中文（简体和繁体）、韩语、越南语、西班牙语、葡萄牙语、法语、印度尼西亚语、泰语",
+   "hant": "日文、英文、中文（簡體和繁體）、韓語、越南語、西班牙語、葡萄牙語、法語、印度尼西亞語、泰語"
+  },
+  "area": {
+   "en": "All of Japan. Viewings outside the Tokyo area, Yamanashi, Shizuoka and Nagano are arranged with local agents",
+   "hans": "日本全境。首都圈、山梨、静冈、长野以外地区的看房与当地中介合作安排",
+   "hant": "日本全境。首都圈、山梨、靜岡、長野以外地區的看房與當地仲介合作安排"
+  },
+  "help": {
+   "en": "Fully online buying for overseas buyers: video viewings, price negotiation, explanation of important matters and electronic contracts. Rental and holiday-let management after purchase.",
+   "hans": "为海外买家提供全程在线购买：视频看房、价格谈判、重要事项说明和电子签约。购买后可做出租和民宿管理。",
+   "hant": "為海外買家提供全程線上購買：影片看房、價格談判、重要事項說明和電子簽約。購買後可做出租和民宿管理。"
+  }
+ },
+ {
+  "kind": "agent",
+  "name": "JP Consulting Inc. (Platform in Japan)",
+  "name_ja": "株式会社JPコンサルティング",
+  "contact": "https://platforminjapan.com/",
+  "email": "",
+  "src": "https://platforminjapan.com/",
+  "checked": "2026-12-26",
+  "place": {
+   "en": "Shinjuku Ward, Tokyo",
+   "hans": "东京都新宿区",
+   "hant": "東京都新宿區"
+  },
+  "license": {
+   "en": "Real estate license: Tokyo Governor (2) No. 103775",
+   "hans": "宅地建物取引业执照：东京都知事（2）第103775号",
+   "hant": "宅地建物取引業執照：東京都知事（2）第103775號"
+  },
+  "lang": {
+   "en": "English, Chinese (simplified and traditional), Korean, Japanese, Malay, Indonesian and Thai",
+   "hans": "英语、中文（简体和繁体）、韩语、日语、马来语、印度尼西亚语、泰语",
+   "hant": "英文、中文（簡體和繁體）、韓語、日文、馬來語、印度尼西亞語、泰語"
+  },
+  "area": {
+   "en": "All of Japan",
+   "hans": "日本全境",
+   "hant": "日本全境"
+  },
+  "help": {
+   "en": "Property search across Japan with advice in your language, interpreting at contract and guidance on legal steps. Management and tax filing support after purchase.",
+   "hans": "在日本全境找房，用您希望的语言咨询，签约时提供口译并说明法律手续。购买后协助管理和报税。",
+   "hant": "在日本全境找房，用您希望的語言諮詢，簽約時提供口譯並說明法律手續。購買後協助管理和報稅。"
+  }
+ },
+ {
+  "kind": "agent",
+  "name": "Kujira Fudosan Co., Ltd. (Kujira Global)",
+  "name_ja": "株式会社くじら不動産",
+  "contact": "https://kujira-fudosan.com/global/about",
+  "email": "info@kujira-fudosan.com",
+  "src": "https://kujira-fudosan.com/global/about",
+  "checked": "2026-12-26",
+  "place": {
+   "en": "Chuo Ward, Fukuoka",
+   "hans": "福冈县福冈市中央区",
+   "hant": "福岡縣福岡市中央區"
+  },
+  "license": {
+   "en": "Real estate license: Fukuoka Governor (1) No. 21316",
+   "hans": "宅地建物取引业执照：福冈县知事（1）第21316号",
+   "hant": "宅地建物取引業執照：福岡縣知事（1）第21316號"
+  },
+  "lang": {
+   "en": "English",
+   "hans": "英语",
+   "hant": "英文"
+  },
+  "area": {
+   "en": "Fukuoka city, Itoshima and wider Kyushu",
+   "hans": "福冈市、糸岛和九州各地",
+   "hant": "福岡市、糸島和九州各地"
+  },
+  "help": {
+   "en": "Search including unlisted homes, negotiation with sellers in Japanese, contract terms explained in English. Management and resale after purchase.",
+   "hans": "查找包括未公开房源在内的房屋，用日语与卖家谈判，用英语说明合同条款。购买后可做管理和转售咨询。",
+   "hant": "查詢包括未公開物件在內的房屋，用日文與賣家談判，用英文說明合同條款。購買後可做管理和轉售諮詢。"
+  }
+ },
+ {
+  "kind": "agent",
+  "name": "Tent makers Co., Ltd. (TMHousing)",
+  "name_ja": "株式会社Tent makers",
+  "contact": "https://www.tentmakers.co.jp/ja/",
+  "email": "",
+  "src": "https://www.tentmakers.co.jp/ja/",
+  "checked": "2026-12-26",
+  "place": {
+   "en": "Sakae Ward, Yokohama, Kanagawa",
+   "hans": "神奈川县横滨市荣区",
+   "hant": "神奈川縣橫濱市榮區"
+  },
+  "license": {
+   "en": "Real estate license: Kanagawa Governor (1) No. 33259",
+   "hans": "宅地建物取引业执照：神奈川县知事（1）第33259号",
+   "hant": "宅地建物取引業執照：神奈川縣知事（1）第33259號"
+  },
+  "lang": {
+   "en": "Japanese and English",
+   "hans": "日语、英语",
+   "hant": "日文、英文"
+  },
+  "area": {
+   "en": "Kanagawa (Yokohama, Kawasaki, Shonan, Kamakura, Yokosuka); Tokyo on request",
+   "hans": "神奈川县（横滨、川崎、湘南、镰仓、横须贺）；需要时可对应东京都内",
+   "hant": "神奈川縣（橫濱、川崎、湘南、鎌倉、橫須賀）；需要時可對應東京都內"
+  },
+  "help": {
+   "en": "Home search and buying support for foreign residents: choosing an area, mortgages, understanding contracts, and communication in Japanese and English. Contact is by Instagram DM from its official site.",
+   "hans": "为外国居民提供找房和购买陪伴：选择地区、住房贷款、理解合同，以及日英双语沟通。联系方式是官网介绍的 Instagram 私信。",
+   "hant": "為外國居民提供找房和購買陪伴：選擇地區、住房貸款、理解合同，以及日英雙語溝通。聯絡方式是官網介紹的 Instagram 私信。"
+  }
+ },
+ {
+  "kind": "agent",
+  "name": "Weli'z Co., Ltd.",
+  "name_ja": "株式会社Weli'z",
+  "contact": "https://weliz.co.jp/",
+  "email": "",
+  "src": "https://weliz.co.jp/",
+  "checked": "2026-12-26",
+  "place": {
+   "en": "Chuo Ward, Sapporo, Hokkaido",
+   "hans": "北海道札幌市中央区",
+   "hant": "北海道札幌市中央區"
+  },
+  "license": {
+   "en": "Real estate license: Hokkaido Governor, Ishikari (2) No. 9068",
+   "hans": "宅地建物取引业执照：北海道知事石狩（2）第9068号",
+   "hant": "宅地建物取引業執照：北海道知事石狩（2）第9068號"
+  },
+  "lang": {
+   "en": "English",
+   "hans": "英语",
+   "hant": "英文"
+  },
+  "area": {
+   "en": "Niseko, Sapporo, Otaru, Furano, Asahikawa and all of Hokkaido",
+   "hans": "二世谷、札幌、小樽、富良野、旭川等北海道全境",
+   "hant": "二世谷、札幌、小樽、富良野、旭川等北海道全境"
+  },
+  "help": {
+   "en": "Finding and buying holiday homes and villas for overseas owners, in English. Holiday-let operation, villa management, tax agent and utility setup after purchase.",
+   "hans": "用英语为海外业主查找和购买度假住宅与别墅。购买后可做民宿运营、别墅管理、纳税管理人和水电开通。",
+   "hant": "用英文為海外業主查詢和購買度假住宅與別墅。購買後可做民宿經營、別墅管理、納稅管理人和水電開通。"
+  }
+ },
+ {
+  "kind": "scrivener",
+  "name": "Karma Legal Office",
+  "name_ja": "Karma Legal Office",
+  "contact": "https://karmalegal-japan.com/contact-us/",
+  "email": "",
+  "src": "https://karmalegal-japan.com/our-office/",
+  "checked": "2026-12-26",
+  "place": {
+   "en": "Higashinada Ward, Kobe, Hyogo",
+   "hans": "兵库县神户市东滩区",
+   "hant": "兵庫縣神戶市東灘區"
+  },
+  "license": {
+   "en": "Judicial scrivener: Hyogo association, registration (Hyogo) No. 1965",
+   "hans": "司法书士：兵库县司法书士会，登记编号（兵库）1965",
+   "hant": "司法書士：兵庫縣司法書士會，登記編號（兵庫）1965"
+  },
+  "lang": {
+   "en": "English and Vietnamese",
+   "hans": "英语、越南语",
+   "hant": "英文、越南語"
+  },
+  "area": {
+   "en": "Not stated. Online consultations for foreign residents and overseas clients",
+   "hans": "官网未写明对应地区。为居住在日本和海外的外国人提供在线咨询",
+   "hant": "官網未寫明對應地區。為居住在日本和海外的外國人提供線上諮詢"
+  },
+  "help": {
+   "en": "Property purchase and title registration for foreign buyers, company setup and inheritance. A free first consultation on foreign property registration (about 60 minutes) is listed.",
+   "hans": "为外国买家办理房产购买和产权登记，也做公司设立和继承。官网写有外国人房产登记的免费初次咨询（约60分钟）。",
+   "hant": "為外國買家辦理房產購買和產權登記，也做公司設立和繼承。官網寫有外國人房產登記的免費初次諮詢（約60分鐘）。"
+  }
+ },
+ {
+  "kind": "management",
+  "name": "Katoh Property Management LLC",
+  "name_ja": "合同会社加藤プロパティマネジメント",
+  "contact": "https://katohpm.com/en/#contact",
+  "email": "",
+  "src": "https://katohpm.com/en/tokushoho/",
+  "checked": "2026-12-26",
+  "place": {
+   "en": "Nakahara Ward, Kawasaki, Kanagawa",
+   "hans": "神奈川县川崎市中原区",
+   "hant": "神奈川縣川崎市中原區"
+  },
+  "license": {
+   "en": "Real estate license: Kanagawa Governor (2) No. 30531",
+   "hans": "宅地建物取引业执照：神奈川县知事（2）第30531号",
+   "hant": "宅地建物取引業執照：神奈川縣知事（2）第30531號"
+  },
+  "lang": {
+   "en": "English and Japanese",
+   "hans": "英语、日语",
+   "hant": "英文、日文"
+  },
+  "area": {
+   "en": "Contact-person and tax-agent services for property anywhere in Japan. Sales and rentals in Tokyo, Kanagawa, Chiba and Saitama",
+   "hans": "登记上的国内联系人和纳税管理人服务对应日本全境的房产；买卖和出租对应东京、神奈川、千叶、埼玉",
+   "hant": "登記上的國內聯絡人和納稅管理人服務對應日本全境的房產；買賣和出租對應東京、神奈川、千葉、埼玉"
+  },
+  "help": {
+   "en": "Domestic contact person on the property register, tax agent and manager for overseas owners. Mail and notices forwarded with English summaries.",
+   "hans": "为海外业主担任登记上的国内联系人、纳税管理人和管理人，并把邮件和通知附上英语摘要转发。",
+   "hant": "為海外業主擔任登記上的國內聯絡人、納稅管理人和管理人，並把郵件和通知附上英文摘要轉發。"
+  }
+ }
+]

@@ -70,7 +70,11 @@ function show(h){
   const cp=el('button','',T.copy);cp.type='button';cp.dataset.ev='inquiry_copy';cp.onclick=async()=>{try{await navigator.clipboard.writeText(m.value)}catch{m.select();document.execCommand('copy')}cp.textContent=T.copied;setTimeout(()=>cp.textContent=T.copy,2500)};
   const s=el('a','',f(T.src,{c:T.lang==='en'?c[1]:c[2]}));s.href=D.urls[h[URL]];s.rel='noopener';s.dataset.ev='official_site';const n=el('p','n');n.append(s,sep+f(T.chk,{d:date}));if(h[PIC].length)n.append(el('br'),f(T.photo,{c:T.lang==='en'?c[1]:c[2]}));
   const of=el('p');of.append(ja(c[3]),el('br'),T.tel+' ',tel);
-  box.append(el('h3','',T.how),el('p','',T.how1),of,el('p','',T.msg),m,cp,n);
+  if(c[6]){const ma=el('a','',c[6]);ma.href='mailto:'+c[6];of.append(el('br'),T.mail+' ',ma)}
+  const send=el('div','send');send.append(cp);
+  if(c[6]){const b=el('a','ch',T.mailBtn);b.href='mailto:'+c[6];b.onclick=()=>{b.href='mailto:'+c[6]+'?subject='+encodeURIComponent(`空き家バンクの${land?'土地':'物件'}について（物件番号：${h[NO]}）`)+'&body='+encodeURIComponent(m.value)};send.append(b)}
+  if(c[7]){const b=el('a','ch',T.formBtn);b.href=c[7];b.target='_blank';b.rel='noopener';b.dataset.ev='official_form';send.append(b)}
+  box.append(el('h3','',T.how),el('p','',T.how1),of,el('p','',T.msg),m,send,n);
   d.replaceChildren(box);if(!d.open)d.showModal();d.scrollTop=0}
 const val=(h,i,d)=>h[i]==null?d:h[i],by=(g)=>(a,b)=>g(a)-g(b)||0,SORT={low:by(h=>val(h,PRICE,Infinity)),high:by(h=>-val(h,PRICE,-1)),new:by(h=>-val(h,YEAR,0)),big:by(h=>-val(h,FLOOR,0)),lot:by(h=>-val(h,LOT,0)),near:by(h=>h[X].st?.[1]==='w'?h[X].st[2]:h[X].st?999:1e4),added:by(h=>-(h[X].d?+new Date(h[X].d):0))};
 const chip=(x,n,on,fn,c)=>{const b=el('button','ch'+(c?' '+c:''),x);b.type='button';if(n!=null)b.append(el('small','',num(n)));b.setAttribute('aria-pressed',on);b.disabled=n===0&&!on;b.onclick=fn;return b};
