@@ -4,7 +4,7 @@ HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 OUT=sys.argv[1] if len(sys.argv)>1 else "/tmp/site-out"
 # ページごとの更新日。直したページと、足したページだけ書き足す（書かないページは 2026-12-24）
 DATES={p:'2026-12-25' for p in('/','/homes/','/guide/how-to-buy-an-akiya/','/about/')}
-DATES['/homes/']=max(json.load(open(HERE+'/listings.json',encoding='utf-8'))['checked'],'2026-12-26')   # 物件のページは、公式ページを確かめた日（画面を直した日が新しいときはそちら）
+DATES['/homes/']=max(json.load(open(HERE+'/listings.json',encoding='utf-8'))['checked'],'2026-12-27')   # 物件のページは、公式ページを確かめた日（画面を直した日が新しいときはそちら）
 DATES['/about/']='2026-12-26';DATES['/companies/']='2026-12-26'
 from theme import *
 import homes,companies,text_en,text_hans,text_hant
