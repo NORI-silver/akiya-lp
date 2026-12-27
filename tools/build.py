@@ -28,15 +28,18 @@ footer{border-top:1px solid #dfe4e4;margin-top:64px;padding:26px 0 44px;font-siz
 select{display:block;width:100%;max-width:480px;font:inherit;font-size:16px;color:#1d2326;min-height:48px;padding:0 10px;border:2px solid #1d2326;background:#fff;border-radius:0;margin:4px 0 14px}textarea{display:block;width:100%;height:280px;font:16px/1.7 "Hiragino Sans","Noto Sans JP",sans-serif;padding:14px;border:1px solid #59646a;border-radius:0;color:#1d2326;background:#fff;margin:0 0 12px;resize:vertical}.send2{display:flex;flex-wrap:wrap;gap:8px}.send2 button{min-height:46px}'''
 LANGS=[('en','','English'),('zh-Hans','/zh-hans','简体中文'),('zh-Hant','/zh-hant','繁體中文')]
 def site(out,host,head,css,sets):
-    """sets=[(言語,URLの頭,サイト名,メニュー,フッター,[(パス,題名,説明,本文)])]。どの言語にも同じパスのページを置く"""
+    """sets=[(言語,URLの頭,サイト名,メニュー,フッター,[(パス,題名,説明,本文[,ページだけの見た目])])]。どの言語にも同じパスのページを置く"""
     shutil.rmtree(out,ignore_errors=True);e=html.escape
     alt=lambda p:''.join(f'<link rel="alternate" hreflang="{l}" href="https://{host}{b}{p}">' for l,b,_ in LANGS)+f'<link rel="alternate" hreflang="x-default" href="https://{host}{p}">'
     for lang,base,name,nav,foot,pages in sets:
-      for p,t,d,body in pages:
+      for p,t,d,body,*o in pages:
+        o=o[0] if o else {}   # ページだけの見た目：cls（bodyの名前）・css・bar（見出しの帯の中身。@NAV@ にメニューが入る）
         u=f'https://{host}{base}{p}';h1=re.search(r'<h1>(.*?)</h1>',body)[1]
         ld={'@context':'https://schema.org','@type':'WebSite' if p=='/' else 'Article','name' if p=='/' else 'headline':name if p=='/' else re.sub('<.*?>','',h1),'url':u,'inLanguage':lang}
         if p!='/':ld|={'datePublished':guides.PUB if p in NEW else '2026-12-25' if p=='/homes/' or base else '2026-12-24','dateModified':DATES.get(p,'2026-12-24') if not base or p=='/homes/' else DATES_ZH.get(p,'2026-12-25'),'description':d}
         lg='<div class="lg">'+''.join(f'<span lang="{l}" aria-current="true">{n}</span>' if l==lang else f'<a href="{b}{p}" lang="{l}" hreflang="{l}">{n}</a>' for l,b,n in LANGS)+'</div>'
+        links=''.join(f'<a href="{base}{a}">{b}</a>' for a,b in nav);brand=f'<a class="b" href="{base}/">{name}</a>'
+        top=f'<header>{brand}{o["bar"].replace("@NAV@",links+lg)}</header>' if o else f'<header><div class="w">{brand}{links}</div><div class="w">{lg}</div></header>'
         os.makedirs(out+base+p,exist_ok=True)
         open(out+base+p+'index.html','w').write(f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -44,8 +47,8 @@ def site(out,host,head,css,sets):
 <meta property="og:title" content="{e(t)}"><meta property="og:description" content="{e(d)}"><meta property="og:url" content="{u}"><meta property="og:site_name" content="{e(name)}"><meta property="og:type" content="{'website' if p=='/' else 'article'}">
 <meta name="google-site-verification" content="MmM3OGz9LIPxBOmE4jR8GdP4vACP_FrchZwBLT3W0sM">
 <script src="/assets/ga.js" defer></script>
-{head}<style>{css+AKIYA_HERO_CSS if p=="/" else css}</style><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script></head>
-<body><header><div class="w"><a class="b" href="{base}/">{name}</a>{''.join(f'<a href="{base}{a}">{b}</a>' for a,b in nav)}</div><div class="w">{lg}</div></header><main class="w">{body}</main><footer><div class="w">{foot}</div></footer></body></html>''')
+{head}<style>{css+AKIYA_HERO_CSS if p=="/" else css+o.get('css','')}</style><script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script></head>
+<body{chr(32)+'class='+o['cls'] if o else ''}>{top}<main class="w">{body}</main><footer><div class="w">{foot}</div></footer></body></html>''')
     open(out+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>https://{host}{b}{p[0]}</loc><lastmod>{DATES.get(p[0],"2026-12-24") if not b or p[0]=="/homes/" else DATES_ZH.get(p[0],"2026-12-25")}</lastmod></url>' for _,b,_,_,_,pages in sets for p in pages)+'</urlset>\n')
     open(out+'/robots.txt','w').write(f'User-agent: *\nAllow: /\n\nSitemap: https://{host}/sitemap.xml\n');open(out+'/CNAME','w').write(host+'\n');open(out+'/.nojekyll','w').close()
     os.makedirs(out+'/assets');open(out+'/assets/ga.js','w').write(open(HERE+'/ga.tpl.js').read().replace('__HOST__',host).replace('__TOOLS__','["b"]'))
@@ -87,7 +90,8 @@ for z in(text_hans,text_hant):
 site(OUT,'akiya.shiokonbu.com',AKIYA_HEAD,AKIYA_CSS+LANG_CSS+ST_CSS+homes.CSS,sets)
 
 shutil.copy(HERE+'/bricolage.woff2',OUT+'/assets/bricolage.woff2')
-open(OUT+'/assets/homes.json','w').write(homes.data());shutil.copy(HERE+'/homes.js',OUT+'/assets/homes.js')
+open(OUT+'/assets/homes.json','w').write(homes.data());open(OUT+'/assets/homes-map.json','w').write(homes.mapdata())
+for a,b in(('homes.js','homes.js'),('vendor/leaflet.js','leaflet.js'),('vendor/leaflet-LICENSE','leaflet-LICENSE.txt')):shutil.copy(f'{HERE}/{a}',f'{OUT}/assets/{b}')
 
 # Copy the key visual and matching browser/home-screen icons into every build.
 for w in (800,1400):
