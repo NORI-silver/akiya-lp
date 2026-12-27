@@ -4,12 +4,13 @@
 - robots.txt を守り、1つのサイトには1.2秒以上あけて、最大45ページまで
 - 物件のことが書いてあるページのHTMLだけを pages.jsonl.gz に置く（公開しない。価格や広さだけを取り出すため）"""
 import collections,concurrent.futures as cf,gzip,heapq,html,json,os,re,sys,time,urllib.parse as up,urllib.request as ur,urllib.robotparser as rp
-HERE=os.path.dirname(os.path.abspath(__file__));UA='akiya-listings-bot/1.0'
+HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);from towns import LIST   # 物件の一覧のページ
+UA='akiya-listings-bot/1.0'
 BANK=json.load(open(HERE+'/bank_urls.json',encoding='utf-8'))   # 市区町村コード → 物件一覧のページ。書いてあるところは、ここから読み始める（最大80ページ）
 MAXP,GAP,LIMIT=45,1.2,240
 SKIP=re.compile(r'\.(jpe?g|png|gif|svg|zip|docx?|xlsx?|pptx?|mp4|css|js|ico|webp|pdf)($|\?)|/(en|english|zh|ko|cn|kr)/|mailto:|tel:|javascript:|print=|calendar|login',re.I)
-def score(t,u,depth,near):
-    s=0
+def score(t,u,depth,near,bank=False):
+    s=300 if not bank and any(k in u for k in LIST) else 0   # 一覧を先に読む。後回しにすると、最大のページ数に届いて読めないことがある
     if re.search(r'空き?家.{0,8}(バンク|情報|物件)|空き?家・?空き?地',t):s+=100
     elif re.search(r'空き?家',t):s+=60
     if re.search(r'akiya',u,re.I):s+=40
@@ -18,7 +19,7 @@ def score(t,u,depth,near):
     if near:   # 空き家バンクのページから出るリンク
         if re.search(r'物件|一覧|売買|売却|売家|賃貸|登録(番号|No)|詳細|[NnＮ][oOｏ][.．]?\s*\d|第?\d+号|番号',t):s+=55
         elif re.fullmatch(r'\W*[\dA-ZＡ-Ｚ０-９-]{1,8}\W*|次.{0,5}',t):s+=40
-    if near and re.search(r'mode=detail|/detail/\d|/property/(?:page/)?\d|/house_bank/',u):s+=120   # 物件1件のページ
+    if bank and near and re.search(r'mode=detail|/detail/\d|/property/(?:page/)?\d|/house_bank/',u):s+=120   # 物件1件のページ
     if re.search(r'申請|様式|要綱|補助|助成|特定空|計画|協議会|解体|除却|相談会|セミナー|登録したい|募集します|過去|成約',t):s-=70
     return s-6*depth
 def decode(b,ct):
@@ -45,12 +46,14 @@ def town(m):
         with ur.urlopen(q,timeout=20) as r:
             if 'html' not in r.headers.get('Content-Type',''):return None,None
             return decode(r.read(1500000),r.headers.get('Content-Type')),r.geturl()
-    seen=set(starts);heap=[(-999,i-99,u,0,'空き家バンク' if bank else '') for i,u in enumerate(starts)];n=0
+    seen=set(starts);again=set();heap=[(-999,i-99,u,0,'空き家バンク' if bank else '') for i,u in enumerate(starts)];n=0
     while heap and log['pages']<(80 if bank else MAXP) and time.time()-t0<LIMIT:
         sc,_,u,d,anchor=heapq.heappop(heap)
         try:h,real=fetch(u)
         except Exception as e:
-            log['err']=log['err'] or f'{type(e).__name__} {getattr(e,"code","")}'.strip();continue
+            log['err']=log['err'] or f'{type(e).__name__} {getattr(e,"code","")}'.strip()
+            if u in starts and u not in again:again.add(u);heapq.heappush(heap,(-998,n,u,d,anchor))   # 最初のページは、もう1回だけ読む
+            continue
         if not h or not ok(real):continue
         log['pages']+=1;t=text(h);title=text((re.search(r'(?is)<title[^>]*>(.*?)</title>',h) or [0,''])[1])
         near=bool(re.search(r'空き?家',title+anchor) or re.search(r'akiya',u,re.I) or bank and d<3);log['seen'].append([real,title[:80],anchor[:40]])
@@ -61,7 +64,7 @@ def town(m):
             try:v=up.urldefrag(up.urljoin(real,html.unescape(a[1])))[0]
             except ValueError:continue
             if v in seen or SKIP.search(v) or not v.startswith('http') or not ok(v):continue
-            at=text(a[2]) or ' '.join(re.findall(r'alt=["\']([^"\']*)',a[2]));s=score(at[:120],v,d+1,near)
+            at=text(a[2]) or ' '.join(re.findall(r'alt=["\']([^"\']*)',a[2]));s=score(at[:120],v,d+1,near,bank)
             if s>0:seen.add(v);n+=1;heapq.heappush(heap,(-s,n,v,d+1,at[:120]))
     return out,log
 def main():
