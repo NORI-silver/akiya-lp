@@ -2,8 +2,9 @@
 - 一覧：tools/listings.json（tools/towns.py が市区町村の公式ページから取り出したもの）
 - 県ごとの価格の目安：tools/homes.json（国の公開データ。tools/fetch_homes.py）
 - 文章：tools/text_en.py・text_hans.py・text_hant.py。画面の動き：tools/homes.js
-- 地図：tools/japan.json（Natural Earth、著作権なし）。初めて見つけた日：tools/seen.json"""
-import hashlib,json,os,re,statistics,datetime
+- 県をえらぶ地図：tools/japan.json（Natural Earth、著作権なし）。初めて見つけた日：tools/seen.json
+- 価格がならぶ地図：tools/map.json（tools/mkmap.js で作る。国土数値情報 行政区域 2025年版を加工）と tools/places.py（物件のおおよその場所）。動かす部品は tools/vendor/leaflet.js（Leaflet 1.9.4、BSD-2-Clause）"""
+import hashlib,json,os,re,statistics,datetime,places
 HERE=os.path.dirname(os.path.abspath(__file__));J=lambda n:json.load(open(f'{HERE}/{n}.json',encoding='utf-8'))
 L,REC,OFFICE=J('listings'),J('homes'),J('offices');HOMES=L['homes'];CITY={m['code']:m for m in J('cities')}
 PREF='Hokkaido Aomori Iwate Miyagi Akita Yamagata Fukushima Ibaraki Tochigi Gunma Saitama Chiba Tokyo Kanagawa Niigata Toyama Ishikawa Fukui Yamanashi Nagano Gifu Shizuoka Aichi Mie Shiga Kyoto Osaka Hyogo Nara Wakayama Tottori Shimane Okayama Hiroshima Yamaguchi Tokushima Kagawa Ehime Kochi Fukuoka Saga Nagasaki Kumamoto Oita Miyazaki Kagoshima Okinawa'.split()
@@ -29,7 +30,11 @@ def data():
     """ページが読む小さいJSON。cities=[県の番号,ローマ字,日本語,担当の窓口,電話,コード,メール,フォームURL]（メール・フォームは公式ページで確かめた市町だけ。無い市町は空）、homes の並びは homes.js の先頭の定数と同じ"""
     cs=sorted({h['c'] for h in HOMES});ix={c:i for i,c in enumerate(cs)};us=sorted({h['u'] for h in HOMES});ux={u:i for i,u in enumerate(us)}
     return json.dumps({'checked':L['checked'],'pref':JA,'urls':us,'cities':[[int(c[:2])-1,city_en(CITY[c]),CITY[c]['name'],OFFICE[c][0],OFFICE[c][1],c]+(OFFICE[c][2:4]+['',''])[:2] for c in cs],
-      'homes':[[h['no'],'brl'.index(h['k'][0]),ix[h['c']],h.get('p'),h.get('y'),h.get('f'),h.get('g'),h.get('l'),h.get('r'),h.get('pk'),ux[h['u']],{k:h[k] for k in EXTRA if k in h}|first(h),pics(h)] for h in HOMES]},ensure_ascii=False,separators=(',',':'))
+      'homes':[[h['no'],'brl'.index(h['k'][0]),ix[h['c']],h.get('p'),h.get('y'),h.get('f'),h.get('g'),h.get('l'),h.get('r'),h.get('pk'),ux[h['u']],{k:h[k] for k in EXTRA if k in h}|first(h),pics(h),places.place(h)] for h in HOMES]},ensure_ascii=False,separators=(',',':'))
+def mapdata():
+    """地図の形と、地図に書く市町村の名前"""
+    m=J('map');byc={c[:5]:x for c,x in CITY.items()}
+    return json.dumps(m|{'n':{i:[city_en(byc[i]),byc[i]['name']] for i,_ in m['m'] if i in byc}},ensure_ascii=False,separators=(',',':'))
 JA='北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split()   # 日本語で探す人のため
 def yen(n):return f'¥{n:,.0f}'
 def pref_rows(names):
@@ -38,21 +43,11 @@ def pref_rows(names):
         ps=[h['p'] for h in REC['homes'] if h['k']=='buy' and int(h['c'][:2])==i and 'p' in h]
         if len(ps)>=10:o.append((len(ps),[p,f'{len(ps):,}',yen(statistics.median(ps)),f'{sum(x<=3000000 for x in ps)/len(ps):.0%}']))
     return [r for _,r in sorted(o,key=lambda x:-x[0])]
-CSS='''main>.homes{max-width:none}.homes h2.s{font-size:24px;margin:38px 0 12px}.homes .s+p{margin:0 0 14px}
-.ch{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;border:1px solid var(--sub);background:#fff;color:var(--ink);font-size:16px;font-weight:500;line-height:1.3;text-align:left;text-decoration:none}.ch small{color:var(--sub);font-size:14px;font-weight:400}.ch:hover{background:#fff;border-color:var(--ac);color:var(--ac)}.ch[aria-pressed=true],.ch[aria-pressed=true]:hover{background:var(--ac);border-color:var(--ac);color:#fff}.ch[aria-pressed=true] small{color:#fff}.ch:disabled,.ch:disabled:hover{color:var(--sub);border-color:var(--ln);cursor:default}
-.regs{display:grid;gap:14px}.rg{display:flex;flex-wrap:wrap;gap:8px}.rg b{flex:0 0 100%;font-size:15px}#towns{margin-top:18px;padding-top:16px;border-top:2px solid var(--ink)}#towns[hidden]{display:none}.at{max-width:none;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px 40px;align-items:start;margin:20px 0 26px}.quick{display:flex;flex-wrap:wrap;gap:8px}
-.kind{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink)}.kd{border:0;justify-content:center;font-weight:700;min-height:56px;font-size:18px;text-align:center}.kd+.kd{border-left:2px solid var(--ink)}
-.where{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px 40px;align-items:start}.jp{display:block;width:100%;height:auto;overflow:visible}.jp path{fill:#e6eae8;stroke:#fff;stroke-width:1}.jp .has{fill:#7fb39c;cursor:pointer}.jp .has:hover{fill:#3f8a69}.jp .has.no{fill:#c4d6cd;cursor:default}.jp .has.on{fill:var(--ink)}.jp text{font:600 20px var(--f);text-anchor:middle;fill:var(--ink);stroke:#fff;stroke-width:4px;paint-order:stroke;pointer-events:none}
-.find{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0 40px;align-items:start;margin-top:44px;border-top:2px solid var(--ink);padding-top:20px}#cond summary{font-size:22px;font-weight:700;cursor:pointer;min-height:48px;display:flex;align-items:center}.cd{display:grid;gap:14px}.cd>label,.rh label{font-size:15px;color:var(--sub)}.homes select,#q{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);min-height:48px;padding:0 10px;border:2px solid var(--ink);background:#fff;border-radius:0;margin-top:4px;-webkit-appearance:auto;appearance:auto}
-.cd fieldset{border:0;padding:0;margin:8px 0 0;min-width:0}.cd legend{padding:0;font-weight:700}.cd fieldset label{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:center;min-height:44px;font-size:16px;line-height:1.35;cursor:pointer}.cd input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--ac)}.cd small{color:var(--sub);font-size:14px}.cd label:has(input:disabled){color:var(--sub);cursor:default}.cd [hidden]{display:none!important}
-#res{scroll-margin-top:12px;min-width:0}.rh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px}.sb,#tags{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#tags:empty{display:none}.sb button{min-height:44px;font-size:16px;padding:0 16px}.sb button[hidden]{display:none}#saved[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}.tg{min-height:44px;padding:0 12px;font-size:15px;font-weight:500;border:0;background:#e6efe9;color:var(--ink);display:inline-flex;gap:8px;align-items:center;text-align:left}.tg i{font-style:normal}.tg.cl{background:none;text-decoration:underline}
-.phb{position:relative}.phb img{cursor:pointer}.pn,.nw{position:absolute;padding:2px 10px;font-size:14px;line-height:1.6}.pn{right:0;bottom:14px;background:rgb(20 32 27/.82);color:#fff}.nw{left:0;top:0;background:var(--ac);color:#fff;font-weight:700}
-#bar{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 22px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:2px solid var(--ink);font-weight:700}#bar[hidden]{display:none}#bar button{background:var(--ink);color:#fff;border-color:var(--ink);font-size:16px;flex:none}
-#cp{width:min(1080px,100%);max-width:100%;max-height:100dvh;margin:auto;padding:0;border:0;color:var(--ink);background:#fff}#cp::backdrop{background:rgb(20 32 27/.6)}#cp .in{padding:0 24px 24px}#cp .ac{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0}#cp h2{margin:0;font-size:24px}.cw{overflow-x:auto}#cp table{border-collapse:collapse;width:auto;min-width:0}#cp td,#cp th{width:220px;min-width:200px;padding:10px 12px 10px 0;border:0;border-bottom:1px solid var(--ln);vertical-align:top;text-align:left;font-size:16px;white-space:normal;background:#fff}#cp th{position:sticky;left:0;z-index:1;width:110px;min-width:110px;color:var(--sub);font-weight:400}#cp .ph{margin:0}.ac2{display:flex;flex-wrap:wrap;gap:8px}.ac2 button{min-height:44px;padding:0 14px;font-size:15px}
-@media(min-width:900px){#cond summary{display:none}#bar{display:none}.find .hl{grid-template-columns:1fr 1fr}}@media(max-width:899px){.find{grid-template-columns:minmax(0,1fr);gap:18px}#cond{border:2px solid var(--ink);padding:0 14px}#cond[open]{padding-bottom:16px}}@media(max-width:700px){.where{grid-template-columns:minmax(0,1fr)}.jp{max-width:340px;margin:0 auto}.jp text{font-size:24px}.kd{flex-direction:column;gap:0;padding:6px 4px;font-size:16px}#cp .in{padding-inline:16px}#cp td,#cp th{min-width:160px}#cp th{min-width:88px;width:88px;font-size:14px}}
-.ph{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#eef1ef;margin:0 0 14px}div.ph{display:grid;place-items:center;color:var(--sub);font-size:16px}.gal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 0}.gal img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:4/3;background:#eef1ef}.gal img:first-child,.gal img:last-child:nth-child(even){grid-column:1/-1}.gal img:first-child{height:auto;aspect-ratio:auto;max-height:76vh;object-fit:contain}
-#cnt{font-weight:700;margin:0;font-size:20px;outline:0}.hl{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:0 32px}.hl>li{margin:0;padding:18px 0 22px;border-top:2px solid var(--ink);display:flex;flex-direction:column}.pr{font-size:27px;font-weight:700;line-height:1.25;letter-spacing:-.02em}.pr small{font-size:16px;font-weight:400;letter-spacing:0}.pl{margin:2px 0 10px}.hl dl,#dt dl{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;margin:0 0 14px;font-size:16px;line-height:1.5}.hl dt,#dt dt{color:var(--sub)}.hl dd,#dt dd{margin:0}.hl .ac{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px 12px}.hl button,#dt .ac button{min-height:46px;padding:0 18px;font-size:16px}.op{background:var(--ink);color:#fff}.op:hover{background:var(--ac);border-color:var(--ac)}.sv[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
-#dt{width:min(720px,100%);max-width:100%;max-height:100dvh;margin:auto;padding:0;border:0;color:var(--ink);background:#fff}#dt::backdrop{background:rgb(20 32 27/.6)}#dt .in{padding:0 24px 30px}#dt .ac{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;gap:12px;padding:14px 0;z-index:1}#dt h2{font-size:30px;margin:8px 0 0}#dt h3{margin:28px 0 10px;border-top:2px solid var(--ink);padding-top:16px}#dt dl{font-size:17px;gap:0 20px}#dt dt,#dt dd{padding:8px 0;border-bottom:1px solid var(--ln)}#dt ul{margin:0}#dt textarea{display:block;width:100%;height:250px;font:16px/1.7 "Hiragino Sans","Noto Sans JP",sans-serif;padding:14px;border:1px solid var(--sub);border-radius:0;color:var(--ink);background:#fff;margin:0 0 12px;resize:vertical}#dt .n{margin:20px 0 0}.send{display:flex;flex-wrap:wrap;gap:8px}.send button{min-height:46px}#dt a{overflow-wrap:anywhere}@media(max-width:600px){#dt{width:100%;height:100dvh;margin:0}#dt .in{padding-inline:20px}}'''
+CSS='''.ch{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;border:1px solid var(--sub);background:#fff;color:var(--ink);font-size:16px;font-weight:500;line-height:1.3;text-align:left;text-decoration:none}.ch small{color:var(--sub);font-size:14px;font-weight:400}.ch:hover{background:#fff;border-color:var(--ac);color:var(--ac)}.ch[aria-pressed=true],.ch[aria-pressed=true]:hover{background:var(--ac);border-color:var(--ac);color:#fff}.ch[aria-pressed=true] small{color:#fff}.ch:disabled,.ch:disabled:hover{color:var(--sub);border-color:var(--ln);cursor:default}
+.regs{display:grid;gap:14px}.rg{display:flex;flex-wrap:wrap;gap:8px}.rg b{flex:0 0 100%;font-size:15px}.at{max-width:none;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px 40px;align-items:start;margin:20px 0 26px}'''   # トップと会社一覧でも使う部品
+PAGE_CSS=open(HERE+'/homes.css',encoding='utf-8').read()+open(HERE+'/vendor/leaflet.css',encoding='utf-8').read()   # /homes/ だけ
+ICON=J('icons')
+def ic(k):return f'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="{ICON[k]}"/></svg>'
 def fill(t,s,**k):return s.format(**{'n':f'{len(HOMES):,}','buy':f"{N['buy']:,}",'rent':f"{N['rent']:,}",'land':f"{N['land']:,}",'nc':NC,'d':day(L['checked'],t.DATE),'a':day(REC['as_of'],t.DATE),'p':day(REC['published'],t.DATE),'u':REC['source'],**k})
 def area(t):
     """トップに置く、県から探す入口。件数は売り家だけ（開いた先の最初の画面と同じ）"""
@@ -67,27 +62,34 @@ def japan(t,names):
     has={int(h['c'][:2]) for h in HOMES};M=J('japan')
     return f'<svg class="jp" viewBox="{" ".join(map(str,M["view"]))}" aria-hidden="true">'+''.join(f'<path data-p="{int(k)-1}" d="{v[0]}"><title>{names[int(k)-1]}</title></path>' for k,v in M['pref'].items())+''.join(f'<text x="{v[1]+SHIFT.get(k,(0,0))[0]:g}" y="{v[2]+SHIFT.get(k,(0,0))[1]:g}">{names[int(k)-1]}</text>' for k,v in M['pref'].items() if int(k) in has)+'</svg>'
 def page(t):
-    P,B=t.P,t.BASE;names=getattr(t,'PREF',PREF);e=lambda s,**k:fill(t,s,**k)
-    sel=lambda i:f'<label for="{i}">{P[i]}<select id="{i}"><option value="">{t.J["any"]}</option></select></label>'
-    ck=lambda ks:''.join(f'<label><input type="checkbox" data-f="{k}"><span>{t.J["fg"][k]} <small></small></span></label>' for k in ks.split())
-    sort=''.join(f'<option value="{v}"{" id=added" if v=="added" else ""}>{x}</option>' for v,x in zip('low high new big lot near added'.split(),P['sorts']))
+    P,B=t.P,t.BASE;names=getattr(t,'PREF',PREF);e=lambda s,**k:fill(t,s,**k);X=t.J
+    sort=''.join(f'<option value="{v}"{" id=added" if v=="added" else ""}>{x}</option>' for v,x in zip('pics low high new big lot near added'.split(),P['sorts']))
     T='<div class="t"><table><tr>'+''.join(f'<th>{x}</th>' for x in P['th'])+'</tr>'+''.join('<tr>'+f'<th>{r[0]}</th>'+''.join(f'<td>{c}</td>' for c in r[1:])+'</tr>' for r in pref_rows(names))+'</table></div>'
     zh=B!='';cs=sorted({h['c'] for h in HOMES});towns=('、' if zh else ', ').join(f'<span lang="ja">{CITY[c]["name"]}</span>（{names[int(c[:2])-1]}）' if zh else f'{city_en(CITY[c])} ({names[int(c[:2])-1]})' for c in cs)
-    js=json.dumps({'lang':t.CODE,'pref':names,**t.J},ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
-    body=f'''<h1>{P['h1']}</h1><p>{e(P['lead'])}</p>
-<div class="k"><p>{e(P['chk'])}</p><p>{P['chk2']}</p></div>
-<div class="homes" id="find">
-<h2 class="s">{P['type']}</h2><div class="kind" id="kind"></div>
-<h2 class="s">{P['where']}</h2><p>{P['where2']}</p><div class="where">{japan(t,names)}<div><div class="regs" id="regs"></div><div class="regs" id="towns" aria-live="polite" hidden></div></div></div>
-<h2 class="s">{P['quick']}</h2><div class="quick" id="quick"></div>
-<div class="find"><details id="cond"><summary>{P['cond']}</summary><div class="cd"><label for="q">{P['q']}<input id="q" type="search" maxlength="60" autocomplete="off"></label>{''.join(map(sel,'min max rooms year floor lot walk'.split()))}
-<fieldset><legend>{P['feat']}</legend>{ck('photo added park wat flush sew rep nego')}</fieldset><fieldset><legend>{P['avoid']}</legend>{ck('nohaz nolim nofarm')}<p class="n">{P['avoid2']}</p></fieldset></div></details>
-<section id="res" aria-label="{P['res']}"><div id="rtop"><div class="rh"><p id="cnt" tabindex="-1" aria-live="polite">{P['loading']}</p><label for="sort">{P['sort']}<select id="sort">{sort}</select></label></div><div class="sb"><button id="saved" type="button" aria-pressed="false"></button><button id="comp" type="button" hidden></button></div><div id="tags"></div></div>
-<ul class="hl" id="list"></ul><button id="more" type="button" hidden>{P['more']}</button><noscript><p>{P['nojs']}</p></noscript></section></div>
-<div id="bar" hidden><span id="barn"></span><button id="bargo" type="button">{P['show']}</button></div><dialog id="dt" aria-labelledby="dtt"></dialog><dialog id="cp" aria-labelledby="cpt"></dialog></div>
-<h2>{P['read']}</h2><ul>{''.join(f'<li>{x}</li>' for x in P['reads'])}</ul>
+    js=json.dumps({'lang':t.CODE,'pref':names,'ic':ICON,**X},ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+    seg=lambda k,x:f'<button type="button" class="sg" data-seg="{k}"><b>{x}</b><span data-v="{k}"></span></button>'
+    # 検索窓の3つの見出しと中身。スマホでは縦に開き、PCでは見出しが横に並ぶ（homes.css の order）
+    box=lambda k,x,body:f'<button type="button" class="sh" data-seg="{k}" aria-expanded="false" aria-controls="s-{k}"><b>{x}</b><span data-v="{k}"></span></button><div class="sbd" id="s-{k}" hidden>{body}</div>'
+    where=f'<label class="qf" for="q">{P["q"]}<input id="q" type="search" maxlength="60" autocomplete="off"></label><p class="n">{P["where2"]}</p><div class="where">{japan(t,names)}<div><div class="regs" id="regs"></div><div class="regs" id="towns" aria-live="polite" hidden></div></div></div>'
+    foot=f'<div class="df"><button type="button" class="tx" data-clear>{X["clear"]}</button><button type="button" class="pri" data-done></button></div>'
+    head=lambda i,x:f'<div class="dh"><button type="button" class="rd" data-x aria-label="{X["close"]}">{ic("close")}</button><h2 id="{i}">{x}</h2></div>'
+    num=lambda k:f'<section><h3 id="h-{k}">{P[k]}</h3><div class="cs" data-num="{k}" role="group" aria-labelledby="h-{k}"></div></section>'
+    flags=lambda ks:f'<div class="cs" data-flags="{ks}"></div>'
+    bar=f'''<div class="bar" id="bar"><div class="sb"><div class="segs">{seg('where',X['whereL'])}{seg('type',X['type'])}{seg('price',X['price'])}</div><button type="button" class="go2" data-seg="where" aria-label="{X['search']}">{ic('search')}</button></div></div>
+<div class="hr"><button type="button" class="hb" id="saved" aria-pressed="false">{ic('heart')}<span></span></button><details class="mn"><summary class="hb">{ic('menu')}<span>{X['menu']}</span></summary><div>@NAV@</div></details></div>'''
+    body=f'''<div class="homes" id="find">
+<div class="cats"><div class="cl" id="cats"></div><button type="button" class="fb" id="fopen">{ic('sliders')}<span>{X['filters']}</span><i hidden></i></button></div>
+<div class="split"><section class="res" id="res" aria-label="{P['res']}"><h1>{P['h1']}</h1><p class="n chk">{e(P['chk'])}{'。' if zh else '. '}<a href="#read">{P['read']}</a></p>
+<div class="rh"><p id="cnt" tabindex="-1" aria-live="polite">{P['loading']}</p><label for="sort"><span>{P['sort']}</span><select id="sort">{sort}</select></label></div><div id="tags"></div><button id="comp" type="button" class="sec" hidden></button>
+<ul class="hl" id="list"></ul><div class="mr"><p id="shown"></p><button id="more" type="button" class="sec" hidden>{P['more']}</button></div><noscript><p>{P['nojs']}</p></noscript></section>
+<div class="mapw" id="mapw"><div id="map" role="region" aria-label="{X['map']}"></div><button type="button" id="here" hidden>{X['searchHere']}</button><div id="mc" hidden></div></div></div>
+<button type="button" id="tomap">{ic('map')}<span>{X['map']}</span></button>
+<dialog id="sp" aria-label="{X['search']}"><div class="dw"><div class="dh"><button type="button" class="rd" data-x aria-label="{X['close']}">{ic('close')}</button></div><div class="sgs">{box('where',X['whereL'],where)}{box('type',X['type'],'<div class="kind" id="kind"></div>')}{box('price',X['price'],'<div data-price></div>')}</div>{foot}</div></dialog>
+<dialog id="fd" aria-labelledby="fdt"><div class="dw">{head('fdt',X['filters'])}<div class="db"><section><h3>{X['price']}</h3><div data-price></div></section>{''.join(map(num,'rooms year floor lot walk'.split()))}<section><h3>{P['feat']}</h3>{flags('photo added park wat flush sew rep nego')}</section><section><h3>{P['avoid']}</h3>{flags('nohaz nolim nofarm')}<p class="n">{P['avoid2']}</p></section></div>{foot}</div></dialog>
+<dialog id="dt" aria-labelledby="dtt"></dialog><dialog id="pv" aria-label="{X['allPhotos']}"></dialog><dialog id="cp" aria-labelledby="cpt"></dialog><div id="toast" role="status"></div></div>
+<div class="info" id="read"><p>{e(P['lead'])} {P['chk2']}</p><h2>{P['read']}</h2><ul>{''.join(f'<li>{x}</li>' for x in P['reads'])}</ul>
 <h2>{P['comp']}</h2><p>{P['comp2']}</p><a class="go" href="{B}/companies/">{P['compGo']}</a>
 <h2>{P['towns']}</h2><p>{towns}{'。' if zh else '.'}</p><p>{P['towns2']}</p>
 <h2>{P['typ']}</h2><p>{e(P['typ2'])}</p>{T}<a class="go" href="{B}/checklist/">{P['go']}</a>
-<h2>{P['src']}</h2><p class="n">{P['src1']}</p><p class="n">{e(P['src2'])}</p><p class="n">{P['src3']}</p><script type="application/json" id="tx">{js}</script><script src="/assets/homes.js" defer></script>'''
-    return ('/homes/',e(P['title']),e(P['desc']),body)
+<h2>{P['src']}</h2><p class="n">{P['src1']}</p><p class="n">{e(P['src2'])}</p><p class="n">{P['src4']}</p><p class="n">{P['src3']}</p></div><script type="application/json" id="tx">{js}</script><script src="/assets/homes.js" defer></script>'''
+    return ('/homes/',e(P['title']),e(P['desc']),body,{'cls':'hm','css':PAGE_CSS,'bar':bar})
