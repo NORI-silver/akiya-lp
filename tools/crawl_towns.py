@@ -4,7 +4,7 @@
 - robots.txt を守り、1つのサイトには1.2秒以上あけて、最大45ページまで
 - 物件のことが書いてあるページのHTMLだけを pages.jsonl.gz に置く（公開しない。価格や広さだけを取り出すため）"""
 import collections,concurrent.futures as cf,gzip,heapq,html,json,os,re,sys,time,urllib.parse as up,urllib.request as ur,urllib.robotparser as rp
-HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);from towns import LIST   # 物件の一覧のページ
+HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);from towns import LIST,blocks   # 物件の一覧のページと、物件の取り出し方
 UA='akiya-listings-bot/1.0'
 BANK=json.load(open(HERE+'/bank_urls.json',encoding='utf-8'))   # 市区町村コード → 物件一覧のページ。書いてあるところは、ここから読み始める（最大80ページ）
 MAXP,GAP,LIMIT=45,1.2,240
@@ -52,7 +52,7 @@ def town(m):
         try:h,real=fetch(u)
         except Exception as e:
             log['err']=log['err'] or f'{type(e).__name__} {getattr(e,"code","")}'.strip()
-            if u in starts and u not in again:again.add(u);heapq.heappush(heap,(-998,n,u,d,anchor))   # 最初のページは、もう1回だけ読む
+            if (u in starts or any(k in u for k in LIST)) and u not in again:again.add(u);time.sleep(5);heapq.heappush(heap,(-998,n,u,d,anchor))   # 最初のページと一覧のページは、もう1回だけ読む
             continue
         if not h or not ok(real):continue
         log['pages']+=1;t=text(h);title=text((re.search(r'(?is)<title[^>]*>(.*?)</title>',h) or [0,''])[1])
@@ -75,13 +75,23 @@ def main():
     elif re.fullmatch(r'\d{6}(,\d{6})*',sys.argv[2]):C=[m for m in C if m['code'] in sys.argv[2].split(',')]
     elif re.fullmatch(r'\d\d(,\d\d)*',sys.argv[2]):C=[m for m in C if m['code'][:2] in sys.argv[2].split(',')]   # 1けたの県も 08 と書く
     else:C=sorted(C,key=lambda m:-n[m['code']])[:int(sys.argv[2])]
-    logs=[]
-    with cf.ThreadPoolExecutor(40) as ex,gzip.open(out+'/pages.jsonl.gz','wt',encoding='utf-8') as f:
-        for r in cf.as_completed([ex.submit(town,m) for m in C]):
-            try:pages,log=r.result()
-            except Exception as e:print('!!',repr(e));continue
-            logs.append(log)
-            for p in pages:f.write(json.dumps(p,ensure_ascii=False)+'\n')
+    logs=[];known=set(json.load(open(HERE+'/offices.json',encoding='utf-8')));found=lambda pages:any(True for p in pages for _ in blocks(p))
+    with gzip.open(out+'/pages.jsonl.gz','wt',encoding='utf-8') as f:
+        for last in(False,True):   # いま一覧にある市町で物件が1件も見つからなければ、少しおいて、もう1回だけ読む
+            miss=[]
+            with cf.ThreadPoolExecutor(40) as ex:
+                T={ex.submit(town,m):m for m in C}
+                for r in cf.as_completed(T):
+                    try:pages,log=r.result()
+                    except Exception as e:print('!!',T[r]['name'],repr(e));continue
+                    if log['code'] in known and not found(pages):
+                        print('物件が見つからない'+('（2回目）' if last else ''),T[r]['name'],log['pages'],'ページ',log['err'],[x[0] for x in log['seen']][:6])
+                        if not last:miss.append(T[r]);continue
+                    logs.append(log)
+                    for p in pages:f.write(json.dumps(p,ensure_ascii=False)+'\n')
+            C=miss
+            if not C:break
+            time.sleep(30)
     json.dump(logs,open(out+'/log.json','w'),ensure_ascii=False)
     print(f"{len(logs)}市区町村、読んだ {sum(l['pages'] for l in logs)}ページ、物件らしい {sum(l['kept'] for l in logs)}ページ、1ページも読めない {sum(l['pages']==0 for l in logs)}")
 if __name__=='__main__':main()
